@@ -1,27 +1,27 @@
 :root {
   color-scheme: light;
-  --ink: #171717;
-  --secondary: #4a4a4a;
-  --rule: #b4b4b4;
+  --ink: #000000;
+  --secondary: #2d2d2d;
+  --rule: #555555;
   font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: var(--ink); line-height: 1.6; }
 .sheet { width: min(100% - 48px, 850px); margin: 0 auto; padding: 64px 0 32px; }
 a { color: inherit; text-underline-offset: .2em; }
-a:hover, button:hover { color: #555; }
+a:hover, button:hover { color: var(--secondary); }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .skip { position: absolute; left: 1rem; top: -4rem; background: white; }
 .skip:focus { top: 1rem; }
 header { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; }
-h1, h2, h3, p, ul { margin: 0; }
-h1, h2 { font-family: Georgia, "Batang", "AppleMyungjo", serif; color: #111; }
+h1, h2, h3, p, ul, dl, dt, dd { margin: 0; }
+h1, h2 { font-family: Georgia, "Batang", "AppleMyungjo", serif; color: #000000; }
 h1 { font-size: clamp(2rem, 4.4vw, 3.05rem); line-height: 1.14; letter-spacing: -.035em; }
 h1 span { display: inline-block; }
 h1 .en-name { font-size: .78em; margin-inline-start: .28em; }
-.portrait { width: 92px; height: 123px; object-fit: cover; }
+.portrait { width: 92px; height: 123px; object-fit: cover; border: 1px solid var(--rule); }
 .affiliation { margin-top: 12px; }
-.field { font-family: Georgia, serif; font-size: 1.15rem; }
+.field { font-family: Georgia, serif; font-size: 1.1rem; color: var(--secondary); }
 .actions, .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .actions { margin-top: 10px; }
 .actions, .links, footer { font-size: .87rem; }
@@ -33,14 +33,17 @@ h3 { font-size: 1rem; line-height: 1.52; font-weight: 650; }
 .date { text-align: right; white-space: nowrap; color: var(--secondary); font-size: .88rem; font-variant-numeric: tabular-nums; }
 .detail { grid-column: 1/-1; margin-top: 2px; color: var(--secondary); font-size: .94rem; }
 .links { grid-column: 1/-1; margin-top: 3px; }
-.skills { display: flex; flex-wrap: wrap; gap: 3px 26px; padding: 0; margin-top: 12px; list-style: none; }
+.skill-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin-top: 12px; font-size: .95rem; }
+.skill-list dt { font-weight: 650; color: var(--ink); white-space: nowrap; }
+.skill-list dd { color: var(--secondary); }
 footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 40px; color: var(--secondary); }
 @media (max-width: 620px) {
   .sheet { width: calc(100% - 32px); padding-top: 28px; }
   header { align-items: start; gap: 12px; }
   .portrait { width: 64px; height: 85px; }
   h1 .en-name { display: block; margin: 4px 0 0; }
-  .entry { grid-template-columns: 1fr; }
+  .entry, .skill-list { grid-template-columns: 1fr; }
+  .skill-list dd { margin-bottom: 6px; }
   .date { text-align: left; }
   section { margin-top: 26px; }
 }
@@ -54,5 +57,5 @@ footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1
   h2 { font-size: 15pt; break-after: avoid; }
   .entry { margin-top: 6pt; break-inside: avoid; }
   .entry h3 { font-size: 10pt; }
-  .date, .detail { font-size: 9pt; }
+  .date, .detail, .skill-list { font-size: 9pt; }
 }
