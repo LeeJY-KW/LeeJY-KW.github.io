@@ -16,8 +16,15 @@
 
 1. `cv.json`을 고칩니다(항목 추가, 수정, 삭제).
 2. `updated`를 오늘 날짜(`YYYY-MM-DD`)로 바꿉니다.
-3. 검사를 실행합니다: `python -I tools/check_cv.py cv.json`
-4. `OK`가 나오면 커밋하고 push합니다. GitHub Pages가 1분 안에 사이트에 반영합니다.
+3. 내려받기용 이력서를 다시 만듭니다: `python -I tools/build_cv.py` (`cv/index.html`과 `cv/Joon_Young_Lee_CV.pdf`, Chrome이나 Edge 필요)
+4. 검사를 실행합니다: `python -I tools/check_cv.py cv.json` (3번을 빼먹으면 여기서 알려 줍니다)
+5. `OK`가 나오면 커밋하고 push합니다. 서버(joonyoung-lee.site)가 약 5분 안에 받아 갑니다.
+
+## 내려받기용 이력서(cv/)
+
+메뉴의 `CV 다운로드` 버튼은 `cv/Joon_Young_Lee_CV.pdf`를 내려받습니다. 이 PDF와 `cv/index.html`은 `tools/build_cv.py`가 `cv.json`에서 만들며, 영상, 그림, 데모 링크는 넣지 않습니다. 머리말 문구와 꼬리말은 `cv.json`의 `paper`(`title`, `subtitle`, `site`, `footer`)에서 가져옵니다. 손으로 고치지 말고 `cv.json`을 고친 뒤 다시 만드세요.
+
+같은 페이지를 다른 폴더에 만들려면 `--out`을 씁니다. 예: `python -I tools/build_cv.py --out ../LeeJY-KW.github.io`
 
 ## 자동으로 처리되는 것
 
