@@ -42,6 +42,8 @@
   };
   const KIND_NAME = { journal: "학술지", submitted: "투고 중", conf: "학술대회" };
   const kindName = (k) => KIND_NAME[k] || k;
+  // Publication status line: under review, accepted (not yet published) or the publication date.
+  const when = (p) => (p.kind === "submitted" ? "심사 중" : p.status === "accepted" ? `게재 확정, ${esc(String(p.year || ""))}` : esc(String(p.date || p.year || "")));
 
   const byDateDesc = (arr) => (arr || []).slice().sort((a, b) =>
     String(b.start || b.date || "").localeCompare(String(a.start || a.date || "")));
@@ -51,7 +53,8 @@
     const n = (k) => (cv.publications || []).filter((p) => p.kind === k).length;
     const parts = [];
     if (n("journal")) parts.push(`학술지 논문 ${n("journal")}편`);
-    if (n("conf")) parts.push(`학술대회 논문 ${n("conf")}편`);
+    const acc = (cv.publications || []).filter((p) => p.kind === "conf" && p.status === "accepted").length;
+    if (n("conf")) parts.push(`학술대회 논문 ${n("conf")}편${acc ? `(게재 확정 ${acc}편 포함)` : ""}`);
     if (n("submitted")) parts.push(`심사 중 원고 ${n("submitted")}편`);
     // Filed and granted patents are counted apart so the summary never overstates their status.
     const pat = {};
@@ -81,7 +84,7 @@
       if (e.end && /^\d{4}\.\d{2}$/.test(e.end)) push("edu", e.end, `${e.title} 졸업`, "");
     });
     (cv.experience || []).forEach((e) => push("exp", e.start, e.title, e.detail));
-    (cv.publications || []).forEach((p) => push("pub", p.date || String(p.year), p.title, `${p.kind === "submitted" ? "투고, " : ""}${p.venue}`, p));
+    (cv.publications || []).forEach((p) => push("pub", p.date || String(p.year), p.title, `${p.kind === "submitted" ? "투고, " : p.status === "accepted" ? "게재 확정, " : ""}${p.venue}`, p));
     (cv.patents || []).forEach((p) => push("pat", p.date, p.title, `특허 ${p.status || "출원"}, ${p.detail}`));
     (cv.grants || []).forEach((g) => push("grant", g.start, g.title, `${g.role}, ${g.detail}`));
     (cv.projects || []).forEach((p) => push("proj", p.start, `${p.title}, ${p.sub}`, p.detail));
@@ -110,10 +113,12 @@
     const loc = String(p.where || "").match(/^(\w+)(?:\(([^)]+)\))?,\s*(.+)$/);
     if (p.kind === "conf") f.booktitle = p.venue; else f.journal = p.venue;
     if (loc) { f.volume = loc[1]; if (loc[2]) f.number = loc[2]; f.pages = loc[3].replace(/-/g, "--"); }
+    if (p.pages) f.pages = String(p.pages).replace(/-/g, "--");
     f.year = String(p.year || "");
     const doi = (p.links || []).find((l) => /doi\.org\//.test(l.href || ""));
     if (doi) f.doi = doi.href.replace(/^https?:\/\/doi\.org\//, "");
     if (p.kind === "submitted") f.note = "Under review";
+    if (p.status === "accepted") f.note = "Accepted";
     const type = p.kind === "conf" ? "inproceedings" : "article";
     const body = Object.entries(f).filter(([, v]) => v).map(([k, v]) => `  ${k} = {${String(v).replace(/[{}]/g, "")}}`).join(",\n");
     return `@${type}{${key},\n${body}\n}`;
@@ -186,5 +191,5 @@
     });
   }
 
-  window.CVCore = { esc, safeHref, range, authors, links, pubs, kinds, kindName, byDateDesc, counts, tagName, thread, updated, load, boot, CAT, events, news, bibtex, jsonld, variant, ordered, variantSwitch };
+  window.CVCore = { esc, safeHref, range, authors, links, pubs, kinds, kindName, when, byDateDesc, counts, tagName, thread, updated, load, boot, CAT, events, news, bibtex, jsonld, variant, ordered, variantSwitch };
 })();

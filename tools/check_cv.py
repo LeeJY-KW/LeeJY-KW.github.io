@@ -55,6 +55,10 @@ def check(cv, root="."):
     for i, p in enumerate(cv.get("publications", [])):
         w = f"$.publications[{i}]"
         need(p, ["kind", "year", "title", "authors", "venue"], w)
+        if p.get("status") not in (None, "accepted"):
+            errs.append(f"{w}.status: 게재 확정 전이면 'accepted'만 씁니다 (게재 후에는 지우고 date를 적습니다)")
+        if p.get("status") == "accepted" and p.get("kind") == "submitted":
+            errs.append(f"{w}: 게재 확정이면 kind를 submitted가 아닌 conf/journal로 씁니다")
         if p.get("kind") not in KINDS:
             errs.append(f"{w}.kind: {sorted(KINDS)} 중 하나여야 합니다")
         if not isinstance(p.get("authors"), list):
@@ -83,6 +87,8 @@ def check(cv, root="."):
                 errs.append(f"{w}.id: '{iid}'가 {seen_ids[iid]}와 겹칩니다")
             else:
                 seen_ids[iid] = w
+            if it.get("cover") not in (None, "photo", "video"):
+                errs.append(f"{w}.cover: 'photo' 또는 'video'만 씁니다")
             for j, v in enumerate(it.get("videos", [])):
                 if not YOUTUBE_ID.match(str(v.get("id", ""))):
                     errs.append(f"{w}.videos[{j}].id: 유튜브 영상 id(11자)여야 합니다")
@@ -97,6 +103,26 @@ def check(cv, root="."):
                     errs.append(f"{where}.src: 사이트 안의 상대 경로여야 합니다")
                 elif not os.path.isfile(os.path.join(root, src)):
                     errs.append(f"{where}.src: 파일이 없습니다 ({src})")
+    # Optional recorded signals for the hero strip: {"source": "...", "channels": [{"label", "fs", "data"}]}.
+    if cv.get("signals"):
+        sp = os.path.join(root, str(cv["signals"]))
+        if not os.path.isfile(sp):
+            errs.append(f"$.signals: 파일이 없습니다 ({cv['signals']})")
+        else:
+            try:
+                sj = json.load(open(sp, encoding="utf-8"))
+                chs = sj.get("channels") or []
+                if not chs or not all(ch.get("label") and float(ch.get("fs", 0)) > 0 and len(ch.get("data") or []) > 1 for ch in chs):
+                    errs.append("$.signals: channels마다 label, fs(>0), data(숫자 배열)가 필요합니다")
+                if not sj.get("source"):
+                    errs.append("$.signals: 데이터 출처(source)를 적어야 합니다")
+            except (ValueError, TypeError) as e:
+                errs.append(f"$.signals: JSON을 읽을 수 없습니다 ({e})")
+    ct = cv.get("contact") or {}
+    if ct.get("phone") and not re.fullmatch(r"\+?[0-9][0-9 -]{6,18}[0-9]", str(ct["phone"])):
+        errs.append("$.contact.phone: 숫자와 - 로 된 전화번호여야 합니다 (예: 010-1234-5678)")
+    if ct.get("email") and not re.fullmatch(r"[^\s@<>\"]+@[^\s@<>\"]+\.[A-Za-z]{2,}", str(ct["email"])):
+        errs.append("$.contact.email: 이메일 형식이 아닙니다")
     projects = {p.get("id") for p in cv.get("projects", [])}
     for i, h in enumerate(cv.get("honors", [])):
         if h.get("project") and h["project"] not in projects:

@@ -34,17 +34,17 @@
 |---|---|
 | `publications[].kind` | `journal`(학술지 게재), `submitted`(투고/심사 중), `conf`(학술대회) |
 | `publications[].thread` | 연구 질문 id(`threads[].id`). 논문 아래에 어떤 연구 질문에서 나왔는지 표시되고, 연구 질문 카드의 관련 성과 목록에 링크로 나옵니다. |
-| `publications[].tags` | 사용한 신호(`tagNames`의 키). 색 점(논문 목록 위에 색 설명이 나옴)과 그림이 없을 때의 신호 모양 썸네일로 표시됩니다. |
+| `publications[].tags` | 사용한 신호(`tagNames`의 키). 색 점으로 표시됩니다(논문 목록 위에 색 설명이 나옴). |
 | `publications[].authors` | 저자 배열. 원문 표기를 그대로 씁니다. |
 | `publications[].role` | 본인 역할(예: `제1저자`, `공동 제1저자`). 본인 이름 뒤에 괄호로 붙습니다. |
 | `patents[].status` | `출원`, `등록` 등. 출원과 등록을 구분해 적습니다. |
 | `grants[].role` | `연구책임자` 또는 `참여연구원`. 연구책임자 건수는 요약 문장에 따로 셉니다. |
 | `results` | 대표 연구 칸의 결과 막대. `thread`의 첫 학술지 논문이 대표 논문으로 나오고, 그 연구 질문은 연구 질문 목록에서 빠집니다. |
 | `publications[].id`, `projects[].id` | 상세 페이지 주소(`/item/?id=...`). 소문자, 숫자, `-`만 쓰고 겹치면 안 됩니다. 한 번 정한 id는 바꾸지 않습니다(바꾸면 예전 주소가 끊깁니다). |
-| `publications[].figure` | (선택) 논문의 모델 구조 그림. `{ "src": "media/파일.png", "caption": "그림 설명" }`. 파일은 `media/`에 넣습니다. 없으면 사용 신호 모양 그림이 대신 나옵니다. |
-| `publications[].summary` | (선택) 상세 페이지의 요약 문단. |
+| `publications[].figure` | (선택) 논문의 모델 구조 그림. `{ "src": "media/파일.png", "caption": "그림 설명" }`. 파일은 `media/`에 넣습니다. 없으면 그림 없이 글만 나옵니다. |
+| `publications[].abstract` | (선택) 논문 초록 원문. 상세 페이지의 "초록" 칸에 나옵니다. 금지 문자(긴 대시 등)는 `,`나 `-`로 바꿔 넣습니다. |
 | `projects[].videos` | (선택) 유튜브 영상 `{ "id": "11자 영상 id", "label": "소개 영상(예선)" }` 배열. 누르기 전에는 미리보기 그림만 보이고, 누르면 youtube-nocookie 주소로 재생합니다. |
-| `projects[].photos` | (선택) 사진 `{ "src": "media/...", "caption": "..." }` 배열. 영상과 함께 탭으로 고릅니다. |
+| `projects[].photos` | (선택) 사진 `{ "src": "media/...", "caption": "..." }` 배열. 영상과 함께 탭으로 고릅니다. 기본은 첫 영상이 먼저 보이고, `"cover": "photo"`를 적으면 사진이 먼저 보입니다. 영상은 `videos`에 적은 순서대로 나옵니다. |
 | `projects[].role`, `projects[].stack` | 본인 역할(카드의 검은 배지)과 사용 기술 목록. |
 | `threads[].data` | (선택) 그 연구 질문에서 사용한 데이터 목록(문자열 배열). 연구 질문 카드와 상세 페이지에 나옵니다. |
 | `honors[].photo`, `honors[].project` | (선택) 수상 사진 `{ "src", "caption" }`. 있으면 수상과 기술 맨 위에 사진 카드로 나옵니다. `project`에 프로젝트 id를 적으면 그 프로젝트로 가는 버튼이 붙습니다. |
@@ -54,6 +54,8 @@
 | `honors[].type` | `수상` 또는 `활동`. 연도별 기록의 필터와 배지가 이 값으로 나뉩니다. |
 | `hero` | 첫 화면 문구. `roles`는 타이핑으로 번갈아 나오는 직함, `meta`는 사진 아래 소속/과정/분야 칸입니다. 소개 문단은 `statement`를 씁니다. |
 | `keywords` | 검색엔진용 구조화 정보(JSON-LD)의 관심 분야로 들어갑니다. |
+| `contact` | (선택) 연락 칸에 보일 `phone`, `email`. GitHub 주소(`github`)와 함께 세 줄로 나옵니다. 전화는 누르면 전화 걸기, 이메일은 메일 쓰기로 열립니다. 빼고 싶은 항목은 지우면 됩니다. |
+| `signals` | (선택) 첫 화면 신호 줄에 재생할 실제 데이터 파일 경로(예: `media/signals.json`). 형식은 `{ "source": "출처 표기", "channels": [{ "label": "ECG", "fs": 125, "data": [...] }] }`이고, 몇십 초 분량을 반복 재생합니다. 없으면 EEG 3채널(전두 Fp1의 눈 깜빡임, 중심 Cz의 뮤파, 후두 O1의 알파파)과 심박에 맞춘 ECG/PPG 모델 신호가 흐릅니다. 채널 이름은 화면에 표시하지 않습니다. 재배포가 허용된 공개 데이터나 본인 데이터만 넣습니다. |
 | `photo`, `location` | 첫 화면 사진 파일 경로와 연락 섹션의 위치. |
 | 날짜 | `start`/`end`는 `YYYY.MM`, 진행 중이면 `end`에 `현재`. 한 시점이면 `date`. |
 

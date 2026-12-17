@@ -11,7 +11,6 @@ const SIGCOL = { eeg: "#0e7c74", eye: "#c98a1b", periph: "#c2527a", speech: "#63
 
 // Small deterministic random source so drawings stay identical between visits.
 function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-const hash = (str) => [...String(str)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const f1 = (v) => Math.round(v * 10) / 10;
 
 // Signal shapes, used by the hero trace, the method figure and the thumbnails.
@@ -33,15 +32,6 @@ function wave(kind, x0, x1, y, amp, rnd) {
     pts.push(`${f1(x)},${f1(y - v * amp)}`);
   }
   return "M" + pts.join("L");
-}
-function speechBars(x0, x1, y, amp, rnd) {
-  let d = "";
-  for (let x = x0; x <= x1; x += 5) {
-    const env = Math.abs(Math.sin((x - x0) / (x1 - x0) * Math.PI * 2.4)) * .8 + .2;
-    const h = (rnd() * .6 + .4) * env * amp;
-    d += `M${f1(x)},${f1(y - h)}V${f1(y + h)}`;
-  }
-  return d;
 }
 // Node-link graph: points around a centre, each joined to its nearest neighbours.
 function graph(cx, cy, r, n, rnd, k = 2) {
@@ -107,28 +97,6 @@ function methodFigure(classes) {
   </svg>`;
 }
 
-// Thumbnail per publication: its signal types as small traces, plus a graph when it uses graph learning.
-function thumb(p) {
-  const R = rng(hash(p.title));
-  const tags = (p.tags || []).filter((t) => t !== "graph");
-  const hasG = (p.tags || []).includes("graph");
-  const W = 200, H = 125, x1 = hasG ? 128 : 186;
-  const rows = tags.length || 1;
-  let body = "";
-  (tags.length ? tags : ["eeg"]).forEach((t, i) => {
-    const y = (H / (rows + 1)) * (i + 1);
-    const col = SIGCOL[t] || "#64736f";
-    if (t === "speech") body += `<path d="${speechBars(14, x1 + 14, y, 12, R)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`;
-    else body += `<path d="${wave(t, 14, x1 + 14, y, rows > 1 ? 12 : 22, R)}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
-  });
-  let g = "";
-  if (hasG) {
-    const gr = graph(166, H / 2, 30, 7, R);
-    g = `<rect x="134" y="0" width="66" height="${H}" fill="#fff" opacity=".85"/>` + gSvg(gr, "#16211f", 3.6);
-  }
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="w">${body}</g>${g}</svg>`;
-}
-
 Object.assign(I, {
   play: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
   img: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/></svg>',
@@ -152,17 +120,16 @@ function makeKit(cv) {
   const legend = () => `<p class="legend" aria-label="점 색은 사용한 신호 종류입니다">${Object.keys(cv.tagNames || {}).map((k) => `<span class="sig"><span class="${esc(k)}">${C.tagName(cv, k)}</span></span>`).join("")}</p>`;
   const head = (id, title, extra) => `<div class="sh"><h2 id="h-${id}">${title}</h2>${extra || ""}</div>`;
 
-  // Paper visual: the model figure when cv.json provides one, otherwise the signal sketch.
-  const paperArt = (p) => (p.figure && relSrc(p.figure.src)
-    ? `<img src="${esc(base + p.figure.src)}" alt="${esc(p.figure.caption || p.title)}" loading="lazy">`
-    : thumb(p));
+  // Paper visual: the model figure from cv.json; papers without one are shown as text only.
+  const hasFig = (p) => !!(p.figure && relSrc(p.figure.src));
+  const paperArt = (p) => (hasFig(p) ? `<img src="${esc(base + p.figure.src)}" alt="${esc(p.figure.caption || p.title)}" loading="lazy">` : "");
 
   // Videos load only on click (privacy-enhanced embed); photos and videos share one tabbed viewer.
   function media(p, big) {
-    const items = [
-      ...(p.videos || []).filter((v) => ytOk(v.id)).map((v) => ({ t: "v", ...v })),
-      ...(p.photos || []).filter((ph) => relSrc(ph.src)).map((ph) => ({ t: "p", label: "사진", ...ph }))
-    ];
+    const vids = (p.videos || []).filter((v) => ytOk(v.id)).map((v) => ({ t: "v", ...v }));
+    const pics = (p.photos || []).filter((ph) => relSrc(ph.src)).map((ph) => ({ t: "p", label: "사진", ...ph }));
+    // "cover": "photo" puts the photos in front; otherwise the first video leads.
+    const items = p.cover === "photo" ? [...pics, ...vids] : [...vids, ...pics];
     if (!items.length) return "";
     const pane = (m, i) => (m.t === "v"
       ? `<div class="mpane" data-i="${i}"${i ? " hidden" : ""}><div class="mbox"><button class="yt" type="button" data-yt="${m.id}" aria-label="${esc(p.title)} ${esc(m.label)} 재생">
@@ -198,7 +165,7 @@ function makeKit(cv) {
       <button class="btn dark" type="button" onclick="window.print()" aria-label="PDF로 저장">${I.pdf}<span>PDF 저장</span></button>
     </div></div>`;
 
-  return { C, esc, base, from, itemHref, linkA, sig, sigRow, legend, head, paperArt, media, related, dataList, bar };
+  return { C, esc, base, from, itemHref, linkA, sig, sigRow, legend, head, hasFig, paperArt, media, related, dataList, bar };
 }
 
 function startEffects() {
@@ -208,9 +175,107 @@ function startEffects() {
   addEventListener("scroll", () => $("#bar").classList.toggle("scrolled", scrollY > 10), { passive: true });
 }
 
+/* ---------- Live signal strip (hero backdrop) ----------
+   Streams samples right-to-left like a bedside monitor. Without a data file it runs a small
+   physiological model: one heartbeat train drives both ECG (P-QRS-T) and PPG, the pulse
+   arriving ~0.22 s after the R peak (pulse transit time); EEG mixes a waxing/waning alpha
+   rhythm with theta, beta and 1/f-like noise. With cv.json "signals" it plays recorded data. */
+function valueNoise(rnd) {
+  const P = Float32Array.from({ length: 512 }, () => rnd() * 2 - 1);
+  return (x) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return P[i & 511] * (1 - s) + P[(i + 1) & 511] * s; };
+}
+function modelChannels() {
+  const R = rng(11), g = (x, m, w) => Math.exp(-(((x - m) / w) ** 2));
+  const beats = []; let next = .4;
+  const beatsTo = (t) => {
+    while (next < t + 1) { beats.push(next); next += .82 + .05 * Math.sin(next * 2 * Math.PI * .25) + (R() - .5) * .05; }
+    while (beats.length > 4 && beats[1] < t - 1.6) beats.shift();
+  };
+  const ecg = (t) => {
+    beatsTo(t); let v = 0;
+    for (const b of beats) { const d = t - b; if (d > -.3 && d < .5) v += .12 * g(d, -.19, .03) - .12 * g(d, -.028, .01) + g(d, 0, .011) - .28 * g(d, .03, .012) + .3 * g(d, .24, .05); }
+    return v * .9 - .2 + .04 * Math.sin(t * 2 * Math.PI * .25) + (R() - .5) * .02;
+  };
+  const ppg = (t) => {
+    beatsTo(t); let v = 0;
+    for (const b of beats) { const d = t - b - .22; if (d > -.2 && d < 1) v += g(d, .12, .09) + .38 * g(d, .4, .1); }
+    return v * 1.25 - .6 + .07 * Math.sin(t * 2 * Math.PI * .25);
+  };
+  const nz = () => [valueNoise(R), valueNoise(R)];
+  // Frontal (Fp1): eye blinks show up as slow positive bumps every few seconds, little alpha.
+  const [f1, f2] = nz(), blinks = []; let nb = 1.5;
+  const fp1 = (t) => {
+    while (nb < t + 1) { blinks.push(nb); nb += 2.5 + R() * 3; }
+    while (blinks.length > 2 && blinks[1] < t - 1) blinks.shift();
+    let b = 0; for (const s of blinks) b += 1.05 * g(t - s, .16, .11) - .2 * g(t - s, .42, .12);
+    return b + .32 * Math.sin(2 * Math.PI * 5.4 * t + .9) * (.6 + .4 * Math.sin(t * .8)) + .45 * f1(t * 6) + .16 * f2(t * 30) - .1;
+  };
+  // Central (Cz): arch-shaped mu rhythm near 11 Hz with beta on top.
+  const [c1, c2] = nz();
+  const cz = (t) => {
+    const ph = 2 * Math.PI * 11 * t + .6 * Math.sin(t * .9), m = .5 + .5 * Math.sin(t * 2 * Math.PI * .07 + 2);
+    return .7 * (.34 * m * (Math.sin(ph) + .35 * Math.sin(2 * ph + 1.4)) + .14 * Math.sin(2 * Math.PI * 21 * t) + .32 * c1(t * 8) + .14 * c2(t * 45));
+  };
+  // Occipital (O1): strong 10 Hz alpha that comes and goes in spindles.
+  const [o1, o2] = nz();
+  const oz = (t) => {
+    const e = Math.max(0, Math.sin(t * 2 * Math.PI * .16)) ** 1.5;
+    return .8 * (.75 * (.15 + e) * Math.sin(2 * Math.PI * 10 * t + .5 * Math.sin(t * 1.3)) + .26 * o1(t * 5) + .1 * o2(t * 35));
+  };
+  return [{ label: "Fp1", at: fp1 }, { label: "Cz", at: cz }, { label: "O1", at: oz }, { label: "ECG", at: ecg }, { label: "PPG", at: ppg }];
+}
+// Recorded channels: { fs, data, label } scaled to about -1..1 and looped.
+function dataChannels(json) {
+  return (json.channels || []).filter((c) => c.fs > 0 && c.data && c.data.length > 1).map((c) => {
+    const d = Float32Array.from(c.data), sorted = Array.from(d).sort((a, b) => a - b);
+    const mid = sorted[sorted.length >> 1], span = Math.max(1e-9, (sorted[Math.floor(sorted.length * .995)] - sorted[Math.floor(sorted.length * .005)]) / 2);
+    for (let i = 0; i < d.length; i++) d[i] = (d[i] - mid) / span;
+    return { label: c.label, at: (t) => { const x = (t * c.fs) % d.length, i = Math.floor(x), f = x - i; return d[i] * (1 - f) + d[(i + 1) % d.length] * f; } };
+  });
+}
+function liveStrip(box, chans, note) {
+  if (!box || !chans.length) return;
+  const cvs = box.querySelector("canvas"), ctx = cvs.getContext("2d"), PX = 100;  // px per second
+  box.querySelectorAll("span").forEach((s) => s.remove());
+  if (note) { const s = document.createElement("span"); s.className = "src"; s.textContent = note; box.appendChild(s); }
+  let W = 0, H = 0, buf = [], head = 0, t = 0;
+  const push = () => { t += 1 / PX; chans.forEach((c, i) => { buf[i][head] = Math.max(-1.3, Math.min(1.3, c.at(t))); }); head = (head + 1) % W; };
+  const size = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = Math.max(2, Math.round(box.clientWidth)); H = box.clientHeight;
+    cvs.width = W * dpr; cvs.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buf = chans.map(() => new Float32Array(W)); head = 0; t = 0;
+    for (let x = 0; x < W; x++) push();
+  };
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    const lane = H / chans.length;
+    ctx.lineWidth = 1.2; ctx.lineJoin = "round";
+    chans.forEach((c, i) => {
+      const y0 = lane * (i + .5), amp = lane * .42;
+      ctx.strokeStyle = "#9aa3b5"; ctx.beginPath();
+      for (let x = 0; x < W; x++) { const y = y0 - buf[i][(head + x) % W] * amp; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+      ctx.fillStyle = "#1b2a4a"; ctx.beginPath(); ctx.arc(W - 3, y0 - buf[i][(head + W - 1) % W] * amp, 2.2, 0, 7); ctx.fill();
+    });
+  };
+  let raf = 0, last = 0, acc = 0;
+  const frame = (ts) => {
+    if (last) { acc += Math.min(.1, (ts - last) / 1000) * PX; while (acc >= 1) { push(); acc -= 1; } }
+    last = ts; draw(); raf = requestAnimationFrame(frame);
+  };
+  size(); draw();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { size(); draw(); }, 150); });
+  if (CVUI.reduce()) return;  // reduced motion: one still frame
+  new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+    else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
+  })).observe(box);
+}
+
 /* ---------- Main pages: / (AI developer) and /research-cv/ (research) ---------- */
 function renderMain(cv) {
-  const K = makeKit(cv), { C, esc, base, itemHref, linkA, sig, sigRow, legend, head, paperArt, media, related, dataList } = K;
+  const K = makeKit(cv), { C, esc, base, itemHref, linkA, sig, sigRow, legend, head, hasFig, paperArt, media, related, dataList } = K;
   const $ = (s) => document.querySelector(s);
   const root = document.documentElement.dataset;
   const hero = cv.hero || {};
@@ -229,10 +294,8 @@ function renderMain(cv) {
     root.alt ? `<a class="btn alt" href="${esc(root.alt)}">${esc(root.altLabel || "다른 버전")}</a>` : "");
 
   const num = (s) => parseFloat(String(s)) || 0;
-  const R = rng(7);
-  const trace = `<svg class="trace" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
-      <path pathLength="1" d="${wave("eeg", 0, 1440, 92, 26, R)}" stroke="#0e7c74" stroke-opacity=".22"/>
-      <path pathLength="1" d="${wave("eye", 0, 1440, 118, 18, R)}" stroke="#c98a1b" stroke-opacity=".2" style="animation-delay:.6s"/></svg>`;
+  // Hero backdrop: a live recording strip, filled in by liveStrip() after render.
+  const trace = `<div class="trace" id="trace" aria-hidden="true"><canvas></canvas></div>`;
   const evs = C.events(cv);
   const years = [...new Set(evs.map((e) => e.y))];
   const cats = Object.keys(C.CAT).filter((c) => evs.some((e) => e.cat === c));
@@ -253,12 +316,12 @@ function renderMain(cv) {
           ${devFirst ? `<a class="btn dark" href="#projects">프로젝트 보기</a><a class="btn" href="#featured">대표 연구 보기</a>`
             : `<a class="btn dark" href="#featured">대표 연구 보기</a><a class="btn" href="#papers">논문 ${all.length}편 보기</a>`}
         </div>
-        <div class="stats a3">
-          <div><b data-count="${n("journal")}">${n("journal")}</b><span>학술지 논문</span></div>
-          <div><b data-count="${n("conf")}">${n("conf")}</b><span>학술대회 논문</span></div>
-          <div><b data-count="${(cv.patents || []).length}">${(cv.patents || []).length}</b><span>특허 출원</span></div>
-          <div><b data-count="${(cv.grants || []).length}">${(cv.grants || []).length}</b><span>연구과제</span></div>
-        </div>
+        <ul class="stats a3">
+          <li><span>학술지 논문</span><b>${n("journal")}</b></li>
+          <li><span>학술대회 논문</span><b>${n("conf")}</b></li>
+          <li><span>특허 출원</span><b>${(cv.patents || []).length}</b></li>
+          <li><span>연구과제</span><b>${(cv.grants || []).length}</b></li>
+        </ul>
       </div>
       <div class="card me a3">
         ${cv.photo ? `<img src="${esc(base + cv.photo)}" alt="${esc(cv.name.ko)} 프로필 사진" width="720" height="960">` : ""}
@@ -333,12 +396,12 @@ function renderMain(cv) {
       <p class="grp">${esc(C.kindName(k))}</p>
       <ol>${all.filter((p) => p.kind === k).map((p) => {
         const i = all.indexOf(p);
-        return `<li class="pub ${p === fp ? "star" : ""}">
-          <a class="th${p.figure ? " fig-img" : ""}" href="${itemHref(p.id)}" tabindex="-1" aria-hidden="true">${paperArt(p)}</a>
+        return `<li class="pub${p === fp ? " star" : ""}${hasFig(p) ? "" : " nofig"}">
+          ${hasFig(p) ? `<a class="th" href="${itemHref(p.id)}" tabindex="-1" aria-hidden="true">${paperArt(p)}</a>` : ""}
           <div>
             <h3 ${p.lang ? `lang="${esc(p.lang)}"` : ""}><a href="${itemHref(p.id)}">${esc(p.title)}</a></h3>
             <p class="au">${C.authors(p)}</p>
-            <p class="vn">${esc(p.venue)}${p.where ? `, ${esc(p.where)}` : ""}, ${p.kind === "submitted" ? "심사 중" : esc(p.date || p.year)}</p>
+            <p class="vn">${esc(p.venue)}${p.where ? `, ${esc(p.where)}` : ""}${p.pages ? `, pp. ${esc(p.pages)}` : ""}, ${C.when(p)}</p>
             <div class="row">${sig(p.tags)}
               <span class="lk">${linkA(p.links)}${p.kind !== "submitted" ? `<button type="button" data-copy="bib-${i}">${I.copy}<span class="lbl">BibTeX</span></button>` : ""}<a href="${itemHref(p.id)}">자세히</a></span>
             </div>
@@ -402,11 +465,19 @@ function renderMain(cv) {
     </div>
   </div></section>`;
 
+  // Contact: phone, email and GitHub as plain rows (tel:/mailto: so they open the dialer or mail app).
+  const ct = cv.contact || {};
+  const tel = String(ct.phone || "").replace(/[^0-9+]/g, "");
+  const rows = [
+    ct.phone && tel ? ["전화", `<a href="tel:${esc(tel)}">${esc(ct.phone)}</a>`] : null,
+    ct.email && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(ct.email) ? ["이메일", `<a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a>`] : null,
+    cv.github ? ["GitHub", `<a href="${C.safeHref(cv.github)}">${esc(String(cv.github).replace(/^https?:\/\//, ""))}</a>`] : null,
+  ].filter(Boolean);
   S.contact = `<section id="contact" aria-labelledby="h-contact"><div class="wrap">
     <div class="contact reveal">
-      <div><h2 id="h-contact">연구나 채용 관련 문의는<br>GitHub로 연락 주세요.</h2>
+      <div><h2 id="h-contact">연구나 채용 관련 문의는<br>편하게 연락 주세요.</h2>
         <p>생체신호, 멀티모달 학습, 그래프 신경망 연구와 개발에 관심이 있습니다.${cv.location ? ` ${esc(cv.location)}.` : ""}</p></div>
-      <a class="btn" href="${C.safeHref(cv.github)}">${I.gh}GitHub 열기</a>
+      <dl class="cinfo">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
     </div>
   </div></section>`;
   const FOOT = `<footer><div class="wrap">${esc(cv.name.ko)} <span lang="en">${esc(cv.name.en)}</span></div></footer>`;
@@ -414,6 +485,13 @@ function renderMain(cv) {
 
   CVUI.typeRoles($("#typed"), hero.roles);
   startEffects();
+  // Recorded signals when cv.json names a file, otherwise the model.
+  const strip = $("#trace");
+  if (cv.signals && relSrc(cv.signals)) {
+    fetch(base + cv.signals).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j) => { const ch = dataChannels(j); liveStrip(strip, ch.length ? ch : modelChannels(), ch.length ? j.source : ""); })
+      .catch(() => liveStrip(strip, modelChannels()));
+  } else liveStrip(strip, modelChannels());
   CVUI.spy(".menu a");
   CVUI.chips(document.querySelector("#record .chips"), "#record .ev", "#record .yg");
 
@@ -431,7 +509,7 @@ function renderMain(cv) {
 function renderItem(raw) {
   const params = new URLSearchParams(location.search);
   const cv = CVCore.variant(raw, params.get("from") === "general" ? "general" : "research");
-  const K = makeKit(cv), { C, esc, base, from, linkA, sig, sigRow, paperArt, media, related, dataList } = K;
+  const K = makeKit(cv), { C, esc, base, from, linkA, sig, sigRow, hasFig, paperArt, media, related, dataList } = K;
   const $ = (s) => document.querySelector(s);
   const id = params.get("id") || "";
   const all = C.pubs(cv);
@@ -450,16 +528,16 @@ function renderItem(raw) {
     html = `<article class="wrap detail">
       <header class="dhead reveal" ${paper.lang ? `lang="${esc(paper.lang)}"` : ""}>
         <p class="venue" lang="ko"><span>${esc(C.kindName(paper.kind))}</span><span>${esc(paper.venue)}${paper.where ? `, ${esc(paper.where)}` : ""}</span>
-          <span>${paper.kind === "submitted" ? "심사 중" : esc(paper.date || paper.year)}</span>${paper.role ? `<span class="role">${esc(paper.role)}</span>` : ""}</p>
+          ${paper.pages ? `<span>pp. ${esc(paper.pages)}</span>` : ""}<span>${C.when(paper)}</span>${paper.role ? `<span class="role">${esc(paper.role)}</span>` : ""}</p>
         <h1>${esc(paper.title)}</h1>
         <p class="au">${C.authors(paper)}</p>
         <div class="cta" lang="ko">${(paper.links || []).filter((l) => l.href).map((l, j) => `<a class="btn ${j ? "" : "dark"}" href="${C.safeHref(l.href)}">${esc(l.label)} ${I.out}</a>`).join("")}
           ${paper.kind !== "submitted" ? `<button class="btn" type="button" data-copy="bib-d">${I.copy}<span class="lbl">BibTeX 복사</span></button>` : ""}
           ${isFeat ? `<a class="btn" href="${backTo("#featured")}">결과와 그림 보기</a>` : ""}</div>
       </header>
-      <figure class="dfig card reveal${paper.figure ? "" : " sketch"}">${paper.figure && relSrc(paper.figure.src) ? `<a href="${esc(base + paper.figure.src)}" aria-label="그림 크게 보기">${paperArt(paper)}</a>` : paperArt(paper)}
-        ${paper.figure && paper.figure.caption ? `<figcaption>${esc(paper.figure.caption)}</figcaption>` : ""}</figure>
-      ${paper.summary ? box("요약", `<p>${esc(paper.summary)}</p>`) : ""}
+      ${hasFig(paper) ? `<figure class="dfig reveal"><a href="${esc(base + paper.figure.src)}" aria-label="그림 크게 보기">${paperArt(paper)}</a>
+        ${paper.figure.caption ? `<figcaption>${esc(paper.figure.caption)}</figcaption>` : ""}</figure>` : ""}
+      ${paper.abstract ? box("초록", `<p class="abs" lang="en">${esc(paper.abstract)}</p>`) : ""}
       ${t ? box("연구 질문", `<p class="q">${esc(t.question)}</p><p>${esc(t.answer)}</p>${t.data ? `<p class="k2 gap">사용한 데이터</p>${dataList(t)}` : ""}${sigRow(paper.tags)}`) : sigRow(paper.tags)}
       ${t ? box("같은 질문에서 나온 성과", related(t.id, paper.id)) : ""}
       ${paper.kind !== "submitted" ? box("BibTeX", `<div class="bib"><div class="box"><pre id="bib-d">${esc(C.bibtex(paper, i))}</pre>

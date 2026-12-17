@@ -4,6 +4,7 @@
   "name": { "ko": "이준영", "en": "Joon Young Lee" },
   "affiliation": "광운대학교 전자통신공학과 석사과정",
   "github": "https://github.com/LeeJY-KW",
+  "contact": { "phone": "010-6626-2219", "email": "hanvadason@naver.com" },
   "photo": "portrait.jpg",
   "location": "Seoul, Republic of Korea",
 
@@ -19,10 +20,7 @@
   },
 
   "profiles": {
-    "research": {
-      "label": "연구자용",
-      "lead": []
-    },
+    "research": { "label": "연구자용", "lead": [] },
     "general": {
       "label": "AI 개발용",
       "lead": ["projects", "skills"],
@@ -36,7 +34,7 @@
           { "label": "도구", "value": "Python, PyTorch, Flask" }
         ]
       },
-      "statement": "PyTorch로 생체신호 모델을 설계하고 검증합니다. 대화 문진 앱 NeuroSync에서 멀티에이전트 구조와 프롬프트를 설계했고, 이를 바탕으로 웨어러블 PPG/EDA 갈망 추정 결과를 중재 대화로 잇는 NeuroTruth를 직접 개발했습니다. YOLO 식품 탐지를 Python/Flask 인식 서버로 묶어 webOS 앱과 연결했습니다. 연구에서는 정확도를, 앱에서는 입력부터 응답까지의 흐름과 출력 형식을 함께 봅니다.",
+      "statement": "생체신호에서 사람의 상태를 읽어 내는 AI 모델과, 그 결과를 대화로 이어 주는 AI 에이전트에 관심이 있습니다.",
       "focus": [
         { "label": "만든 것", "value": "멀티에이전트 앱 시제품 2종, 인식 API 서버, 감정 인식 모델" },
         { "label": "다룬 도구", "value": "PyTorch, Flask, YOLO, SKT A.X-K1, A.X STT" },
@@ -52,16 +50,9 @@
     { "label": "연구 방식", "value": "직접 측정, 모델 설계, 교차 검증" }
   ],
 
-  "statement": "피험자와 측정 세션이 바뀌어도 생체신호로 감정과 갈망 상태를 알아보는 모델을 연구합니다. 뇌파, 안구운동, 말초신호의 유사도를 그래프로 엮고, 대조학습과 도메인 적대학습으로 새 피험자에서도 버티는 표현을 학습합니다.",
+  "statement": "생체신호로 감정과 갈망 상태를 알아보는 모델과, 여러 신호를 그래프로 엮는 멀티모달 학습에 관심이 있습니다.",
   "keywords": ["생체신호 처리", "멀티모달 융합", "그래프 신경망", "교차 도메인 일반화", "감정 인식"],
-
-  "tagNames": {
-    "eeg": "뇌파",
-    "eye": "안구운동",
-    "periph": "PPG/EDA",
-    "speech": "음성/텍스트",
-    "graph": "그래프 학습"
-  },
+  "tagNames": { "eeg": "뇌파", "eye": "안구운동", "periph": "PPG/EDA", "speech": "음성/텍스트", "graph": "그래프 학습" },
 
   "threads": [
     {
@@ -83,7 +74,7 @@
       "question": "서로 다른 신호를 어떻게 한 모델에 묶을까?",
       "answer": "트랜스포머 융합, 준지도 그래프 컨볼루션, 화자와 운율을 고려한 메타패스 집계까지 신호를 결합하는 방식을 바꿔 가며 비교했습니다.",
       "note": "",
-      "data": ["EEG 주파수 특징(DE, PSD)", "다중 생체신호(EEG, PPG/EDA)", "음성/영상/텍스트 대화 데이터"]
+      "data": ["EEG 주파수 특징(DE, PSD)", "다중 생체신호(EEG, PPG/EDA)", "IEMOCAP (공개, 음성/텍스트/영상 대화, 6개 감정)"]
     },
     {
       "id": "origin",
@@ -106,10 +97,7 @@
     "note": "그래프 대조학습을 더하자 SEED-IV 교차 세션 정확도가 73.7%에서 83.8%로 올랐습니다.",
     "ablation": {
       "label": "SEED-IV 교차 세션 정확도",
-      "items": [
-        { "name": "그래프 대조학습 제외", "value": 73.7 },
-        { "name": "전체 모델(MDA-GCL)", "value": 83.8 }
-      ]
+      "items": [{ "name": "그래프 대조학습 제외", "value": 73.7 }, { "name": "전체 모델(MDA-GCL)", "value": 83.8 }]
     }
   },
 
@@ -120,11 +108,7 @@
       "detail": "2027년 2월 졸업 예정, 지도교수 최영석",
       "extra": "학위논문(원고 작성 완료): 교차 도메인 감정 인식을 위한 토폴로지 기반 다중모달 융합 및 적대적 그래프 대조학습"
     },
-    {
-      "title": "경남대학교 컴퓨터공학 학사",
-      "start": "2020.03", "end": "2025.02",
-      "detail": "지도교수 서쌍희"
-    }
+    { "title": "경남대학교 컴퓨터공학 학사", "start": "2020.03", "end": "2025.02", "detail": "지도교수 서쌍희" }
   ],
 
   "experience": [
@@ -142,124 +126,250 @@
 
   "publications": [
     {
-      "kind": "journal", "year": 2026, "date": "2026.09", "thread": "q1", "tags": ["eeg", "eye", "graph"], "lang": "en",
+      "kind": "journal",
+      "year": 2026,
+      "date": "2026.10",
+      "thread": "q1",
+      "tags": ["eeg", "eye", "graph"],
+      "lang": "en",
       "id": "kbs2026",
-      "figure": { "src": "media/fig-kbs2026.png", "caption": "그림 1. MDA-GCL 전체 구조: 특징 추출, 대칭 유사도 네트워크 융합(SSNF), 그래프 대조학습과 도메인 적대 학습" },
+      "abstract": "Multimodal emotion recognition leveraging electroencephalography (EEG) and eye-movement (EM) signals is a fundamental component in affective computing. However, modeling the cross-modal correlations between heterogeneous modalities and mitigating the domain shifts caused by individual physiological variability and temporal measurement fluctuations remain significant challenges. In this paper, we propose a framework, Multimodal Domain Adversarial Graph Contrastive Learning (MDA-GCL), to address these issues in cross-subject and cross-session scenarios. Specifically, we first introduce a Symmetric Similarity Network Fusion (SSNF) strategy to construct a unified multimodal graph, which serves as a structured sample-level affinity manifold representing the complementary physiological dynamics between the central and peripheral nervous systems. To counteract the risk of negative transfer, where forced domain alignment inadvertently blurs emotion class boundaries, we integrate a Domain-Adversarial Neural Network (DANN) with Graph Contrastive Learning (GCL). While GCL extracts task-relevant perturbation-invariant representations to preserve class separability, DANN simultaneously reduces domain-specific nuisance biases via minimax optimization. Experiments on the SEED-IV and SEED-V datasets show that MDA-GCL achieves 76.1% and 83.8% on SEED-IV, and 75.6% and 82.5% on SEED-V under batch-wise transductive cross-subject and cross-session protocols, respectively. The topology and module ablations indicate that the performance gains arise from the combined effect of the SSNF-based graph representation and the downstream GCL-DANN joint learning objective rather than from any single component alone. The implementation of MDA-GCL and the experimental configurations used in this study are publicly available at GitHub: https://github.com/LeeJY-KW/MDA-GCL.",
+      "figure": {
+        "src": "media/fig-kbs2026.png",
+        "caption": "그림 1. MDA-GCL 전체 구조: 특징 추출, 대칭 유사도 네트워크 융합(SSNF), 그래프 대조학습과 도메인 적대 학습"
+      },
       "title": "Adversarial graph contrastive learning with topology-aware multimodal fusion for cross-domain emotion recognition",
       "authors": ["Joon Young Lee", "Dae Hyeon Kim", "Young-Seok Choi"],
       "role": "공동 제1저자",
-      "venue": "Knowledge-Based Systems", "where": "352, 116984",
+      "venue": "Knowledge-Based Systems",
+      "where": "352, 116984",
       "links": [
         { "label": "DOI", "href": "https://doi.org/10.1016/j.knosys.2026.116984" },
         { "label": "코드", "href": "https://github.com/LeeJY-KW/MDA-GCL" }
       ]
     },
     {
-      "kind": "journal", "year": 2024, "thread": "origin", "tags": ["eeg"], "lang": "en",
+      "kind": "journal",
+      "year": 2024,
+      "thread": "origin",
+      "tags": ["eeg"],
+      "lang": "en",
       "id": "ntp2024",
+      "abstract": "Recently, industrial robots and collaborative robots are widely used in industrial sites with the introduction of smart factory. In a human-robot collaboration environment, it is important to ensure the safety of workers above all. This study suggested an EEG-based deep learning model-based worker safety management system that guards employees by identifying their feelings when they perceive risk. We evaluated and examined the performance of the suggested CNN, DNN, LSTM, and CNN-LSTM models in order to determine which deep learning model would work best for EEG-based emotion identification. With 71.3% accuracy while utilizing the SEED dataset as input information, the CNN-LSTM model demonstrated good performance; with 74.4% accuracy, the CNN model demonstrated good performance when using the real gathered data set. The proposed deep learning model has a small number of parameters, a small size, and fast processing time, which is advantages for real-time application.",
       "figure": { "src": "media/fig-ntp2024.png", "caption": "CNN-LSTM 모델 구조 (SEED 데이터에서 가장 높은 정확도)" },
       "title": "EEG-Based Emotion Recognition Using Deep Learning Model for Workers Safety",
       "authors": ["Joon Young Lee", "Ssang Hee Seo"],
       "role": "제1저자",
-      "venue": "Nanotechnology Perceptions", "where": "20(S2), 332-345",
+      "venue": "Nanotechnology Perceptions",
+      "where": "20(S2), 332-345",
       "links": [{ "label": "DOI", "href": "https://doi.org/10.62441/nano-ntp.v20iS2.25" }]
     },
     {
-      "kind": "submitted", "year": 2026, "thread": "q2", "tags": ["periph"], "lang": "en",
+      "kind": "submitted",
+      "year": 2026,
+      "thread": "q2",
+      "tags": ["periph"],
+      "lang": "en",
       "id": "jbhi-submitted",
       "title": "Multimodal Candidate Physiological Markers of VR-Elicited Graded Alcohol Craving in Outpatients With Alcohol Use Disorder",
-      "authors": ["Dae Hyeon Kim", "Min Seok Lee", "Dong-Hyuk Lee", "Joon Young Lee", "Mina Kwon", "Jae Yeon Hwang", "Ji Hye Kim", "Sang Kyu Lee"],
+      "authors": [
+        "Dae Hyeon Kim",
+        "Min Seok Lee",
+        "Dong-Hyuk Lee",
+        "Joon Young Lee",
+        "Mina Kwon",
+        "Jae Yeon Hwang",
+        "Ji Hye Kim",
+        "Sang Kyu Lee"
+      ],
       "role": "",
-      "venue": "IEEE Journal of Biomedical and Health Informatics", "where": "",
+      "venue": "IEEE Journal of Biomedical and Health Informatics",
+      "where": "",
       "links": []
     },
     {
-      "kind": "submitted", "year": 2026, "thread": "q3", "tags": ["speech", "graph"], "lang": "en",
+      "kind": "conf",
+      "year": 2027,
+      "thread": "q3",
+      "tags": ["speech", "graph"],
+      "lang": "en",
       "id": "iceic2027",
+      "abstract": "Multimodal emotion recognition in conversations requires both utterance-level cues and speaker-dependent context. Missing observations also invalidate some relations used to propagate these cues. We propose speaker- and prosody-aware metapath aggregation with hierarchical attention, observation-conditioned contextual updates, and masked modality fusion. Fixed routes encode same-speaker context, successive same-speaker turns, and adjacent cross-speaker turns; speaker and prosody descriptors condition relation-specific messages without additional independently updated nodes. On six-class IEMOCAP over ten matched random-dialogue splits, the model achieves 65.79 ± 2.89% accuracy and 65.68 ± 3.04% weighted F1. A retrained acoustic-path ablation yields 65.93% weighted F1 with all paths and 63.89% without acoustic paths, while adding the cross-speaker path to both same-speaker paths gives no gain at the reported precision. Single-modality evaluations distinguish training-time from test-time availability. The results support task-specific path aggregation; speaker-independent generalization and individual component effects remain unverified.",
+      "figure": {
+        "src": "media/fig-iceic2027.png",
+        "caption": "그림 1. 음성(WavLM), 텍스트(RoBERTa), 영상(ResNet18) 특징으로 이종 그래프를 만들고 노드/시맨틱 수준 어텐션으로 집계하는 구조"
+      },
       "title": "Speaker- and Prosody-Aware Metapath Aggregation for Multimodal Conversational Emotion Recognition",
       "authors": ["Joon Young Lee", "Ji Hyeok Kim", "Young-Seok Choi"],
       "role": "제1저자",
-      "venue": "ICEIC 2027", "where": "",
-      "links": []
+      "venue": "International Conference on Electronics, Information, and Communication (ICEIC 2027)",
+      "where": "",
+      "links": [],
+      "status": "accepted"
     },
     {
-      "kind": "conf", "year": 2026, "thread": "q1", "tags": ["eeg", "eye", "graph"],
+      "kind": "conf",
+      "year": 2026,
+      "thread": "q1",
+      "tags": ["eeg", "eye", "graph"],
       "id": "ieie2026-han",
-      "figure": { "src": "media/fig-ieie2026-han.png", "caption": "그림 1. HAN 기반 다중 생체신호 분류 프레임워크: 이종 그래프 구성, 노드/시맨틱 수준 어텐션" },
+      "abstract": "Multimodal emotion recognition utilizing EEG and eye-movement (EM) signals is often hindered by complex cross-modal correlations. This paper proposes HAN-MER, a novel framework that constructs a neurophysiologically grounded heterogeneous graph connecting EEG and EM feature nodes. By employing a hierarchical attention mechanism, integrating both node-level and semantic-level attention, across three specifically defined meta-paths, HAN-MER effectively fuses these heterogeneous modalities. Evaluated on the SEED-IV dataset under a strict Leave-One-Subject-Out (LOSO) cross-validation protocol, the proposed model achieves an accuracy of 63.63 ± 10.46%, demonstrating its superiority and robustness in multimodal emotion recognition compared to existing baselines.",
+      "figure": {
+        "src": "media/fig-ieie2026-han.png",
+        "caption": "그림 1. HAN 기반 다중 생체신호 분류 프레임워크: 이종 그래프 구성, 노드/시맨틱 수준 어텐션"
+      },
       "title": "뇌전도 및 안구 운동 신호 융합을 위한 이종 그래프 어텐션 네트워크 기반 감정 인식 모델",
-      "authors": ["이준영", "최영석"], "role": "제1저자",
-      "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
+      "authors": ["이준영", "최영석"],
+      "role": "제1저자",
+      "venue": "대한전자공학회 하계학술대회",
+      "where": "",
+      "links": [
+        { "label": "DBpia", "href": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12992275" }
+      ],
+      "date": "2026.06",
+      "pages": "854-858"
     },
     {
-      "kind": "conf", "year": 2025, "thread": "q3", "tags": ["eeg", "periph", "graph"],
+      "kind": "conf",
+      "year": 2025,
+      "thread": "q3",
+      "tags": ["eeg", "periph", "graph"],
       "id": "ieie2025-gcn",
-      "figure": { "src": "media/fig-ieie2025-gcn.png", "caption": "그림 1. F-MSGCN 다중 생체신호 융합 프레임워크: 특징별 유사도 행렬과 국소/전체 융합" },
+      "abstract": "Emotion recognition based on multimodal biosignals offers a more objective advantage over facial expressions or voice, as it directly reflects intrinsic emotional states. However, effectively fusing diverse features from heterogeneous signals and the scarcity of labeled data remain significant challenges. To address these issues, this work proposes a Flexible Multimodal Semi-supervised Graph Convolutional Network (F-MSGCN). The proposed framework effectively integrates complementary information from multimodal biosignals by constructing feature-specific similarity matrices and flexibly diffusing them. We evaluated our model on the public SEED-IV dataset in a subject-dependent, semi-supervised learning setting. Experimental results demonstrate that the proposed F-MSGCN achieved a mean accuracy of 99.71%, significantly outperforming the previous state-of-the-art model, EGFG (77.18%). This demonstrates that the proposed model can excellently classify emotional states by effectively fusing multimodal biosignals, even in an environment with limited labeled data.",
+      "figure": {
+        "src": "media/fig-ieie2025-gcn.png",
+        "caption": "그림 1. F-MSGCN 다중 생체신호 융합 프레임워크: 특징별 유사도 행렬과 국소/전체 융합"
+      },
       "title": "다중 생체 신호 융합 기반 감정인식을 위한 준지도 그래프 컨볼루션 신경망",
-      "authors": ["이준영", "김대현", "이민석", "최영석"], "role": "제1저자",
-      "venue": "대한전자공학회 추계학술대회", "where": "", "links": []
+      "authors": ["이준영", "김대현", "이민석", "최영석"],
+      "role": "제1저자",
+      "venue": "대한전자공학회 추계학술대회",
+      "where": "",
+      "links": [
+        { "label": "DBpia", "href": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12551094" }
+      ],
+      "date": "2025.11",
+      "pages": "627-631"
     },
     {
-      "kind": "conf", "year": 2025, "thread": "q2", "tags": ["periph"],
+      "kind": "conf",
+      "year": 2025,
+      "thread": "q2",
+      "tags": ["periph"],
       "id": "ieie2025-craving",
+      "abstract": "Substance use disorder (SUD) is characterized by compulsive craving, which plays a critical role in relapse and treatment outcomes. This study evaluates the correlation between multimodal biosignal-derived biomarkers and subjective craving scores in SUD patients. Electrocardiogram, photoplethysmogram, and galvanic skin response were recorded during craving-inducing video stimuli. Features included heart rate, heart rate variability, pulse transit time, respiratory rate, stress index, and skin conductance response. Timestamp-aligned self-reported craving scores were used as labels, and Pearson correlation analysis was performed. The results show that multiple biomarkers display significant associations with craving scores, indicating that multimodal biosignals can serve as reliable indicators for craving detection and may inform personalized intervention technologies in SUD management.",
       "title": "물질중독 갈망 상태 인지를 위한 멀티모달 생체신호 바이오마커 분석",
-      "authors": ["이민석 외", "이준영"], "role": "제4저자",
-      "venue": "대한전자공학회 추계학술대회", "where": "", "links": []
+      "authors": ["이민석", "김대현", "이동혁", "이준영", "권민아", "한지은"],
+      "role": "제4저자",
+      "venue": "대한전자공학회 추계학술대회",
+      "where": "",
+      "links": [
+        { "label": "DBpia", "href": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12551203" }
+      ],
+      "date": "2025.11",
+      "pages": "1085-1088"
     },
     {
-      "kind": "conf", "year": 2025, "thread": "q3", "tags": ["eeg"],
+      "kind": "conf",
+      "year": 2025,
+      "thread": "q3",
+      "tags": ["eeg"],
       "id": "ieie2025-transformer",
-      "figure": { "src": "media/fig-ieie2025-transformer.png", "caption": "그림 1. PSD/DE 두 갈래 CNN 사이를 Transformer로 잇는 융합 모델 구조" },
+      "abstract": "Electroencephalogram (EEG)-based emotion recognition is limited by reliance on single features. While Power Spectral Density (PSD) and Differential Entropy (DE) offer complementary insights into emotional states, this paper proposes a multi-modal fusion framework using a Multi-Modal Fusion Transformer to integrate PSD and DE features effectively. Inspired by Transfuser architectures, our model employs self-attention and ResNet-18 based networks with Cross-Modal Transformer Fusion to combine these features. Tested on the SEED dataset for three emotional states (negative, neutral, positive), the proposed model achieved 91.63% accuracy, outperforming a traditional late fusion ResNet model (90.77%), and outperforming baseline comparison models, including EmT (80.2%), EEG T-T (85.3%), and the traditional late fusion ResNet model (90.77%). This demonstrates the efficacy of the proposed fusion method for EEG-based emotion classification. Future work aims to incorporate more diverse EEG features and other physiological signals.",
+      "figure": {
+        "src": "media/fig-ieie2025-transformer.png",
+        "caption": "그림 1. PSD/DE 두 갈래 CNN 사이를 Transformer로 잇는 융합 모델 구조"
+      },
       "title": "Multi-Modal Fusion Transformer를 이용한 EEG 기반 감정 분류 모델",
-      "authors": ["이준영", "최영석"], "role": "제1저자",
-      "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
+      "authors": ["이준영", "최영석"],
+      "role": "제1저자",
+      "venue": "대한전자공학회 하계학술대회",
+      "where": "",
+      "links": [
+        { "label": "DBpia", "href": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12331401" }
+      ],
+      "date": "2025.06",
+      "pages": "405-409"
     },
     {
-      "kind": "conf", "year": 2025, "thread": "q2", "tags": ["periph"],
+      "kind": "conf",
+      "year": 2025,
+      "thread": "q2",
+      "tags": ["periph"],
       "id": "ieie2025-hrv",
+      "abstract": "This study investigates heart rate (HR) responses to craving-inducing stimuli in individuals with alcohol use disorder, with the aim of exploring HR as a potential physiological biomarker. Participants were exposed to VR-based scenarios designed to elicit varying levels of alcohol craving, during which ECG and PPG signals were continuously recorded. The analysis revealed that HR tended to increase with higher craving levels in most participants, suggesting that HR reflect autonomic responses associated with craving and may serve as a candidate biomarker for physiological monitoring of alcohol craving.",
       "title": "심박 반응 기반 알코올 갈망 수준 구분을 위한 생체신호 바이오마커 탐색 연구",
-      "authors": ["이민석", "이준영 외"], "role": "제2저자",
-      "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
+      "authors": ["이민석", "이준영", "이동혁", "김대현", "권민아", "한지은"],
+      "role": "제2저자",
+      "venue": "대한전자공학회 하계학술대회",
+      "where": "",
+      "links": [
+        { "label": "DBpia", "href": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12331474" }
+      ],
+      "date": "2025.06",
+      "pages": "677-680"
     },
     {
-      "kind": "conf", "year": 2023, "thread": "origin", "tags": ["eeg"], "lang": "en",
+      "kind": "conf",
+      "year": 2023,
+      "thread": "origin",
+      "tags": ["eeg"],
+      "lang": "en",
       "id": "kcgs2023",
       "title": "Emotion Classification using CNN Model",
-      "authors": ["Joon Young Lee", "Ssang Hee Seo"], "role": "제1저자",
-      "venue": "한국컴퓨터게임학회 학술대회", "where": "서울", "links": []
+      "authors": ["Joon Young Lee", "Ssang Hee Seo"],
+      "role": "제1저자",
+      "venue": "한국컴퓨터게임학회 학술대회",
+      "where": "서울",
+      "links": []
     }
   ],
 
   "patents": [
     {
-      "date": "2026.09", "thread": "q1", "tags": ["eeg", "eye", "graph"],
+      "date": "2026.09",
+      "thread": "q1",
+      "tags": ["eeg", "eye", "graph"],
       "title": "뇌전도 및 안구 운동 신호 융합을 위한 이종 그래프 어텐션 네트워크 기반 감정 인식 시스템 및 방법",
-      "status": "출원", "detail": "국내 특허, 광운대학교 산학협력단, 공동발명자"
+      "status": "출원",
+      "detail": "국내 특허, 광운대학교 산학협력단, 공동발명자"
     },
     {
-      "date": "2025.09", "thread": "q3", "tags": ["eeg"],
+      "date": "2025.09",
+      "thread": "q3",
+      "tags": ["eeg"],
       "title": "Multi-Modal Fusion Transformer를 이용한 EEG 기반 감정 분류 시스템",
-      "status": "출원", "detail": "국내 특허, 광운대학교 산학협력단, 공동발명자"
+      "status": "출원",
+      "detail": "국내 특허, 광운대학교 산학협력단, 공동발명자"
     }
   ],
 
   "grants": [
     {
-      "start": "2025.09", "end": "2026.08", "thread": "q2", "role": "연구책임자",
+      "start": "2025.09", "end": "2026.08",
+      "thread": "q2",
+      "role": "연구책임자",
       "title": "멀티모달 생체신호 및 행동 데이터 통합 분석을 통한 정신질환 사전 탐지 및 개인 맞춤형 예측 모델 개발",
       "detail": "교육부(한국연구재단) 석사과정생연구장려금지원사업"
     },
     {
-      "start": "2025.03", "end": "2026.12 (예정)", "thread": "q2", "role": "참여연구원",
+      "start": "2025.03", "end": "2026.12 (예정)",
+      "thread": "q2",
+      "role": "참여연구원",
       "title": "물질중독환자의 행동패턴분석을 통한 실시간 개인맞춤형 갈망중재기술 개발",
       "detail": "한국연구재단(NRF), PPG와 피부전도 신호 수집, 병원 연구진과 전처리 기준 협의"
     },
     {
-      "start": "2026.04", "end": "2026.12 (예정)", "thread": "q3", "role": "참여연구원",
+      "start": "2026.04", "end": "2026.12 (예정)",
+      "thread": "q3",
+      "role": "참여연구원",
       "title": "감정-감성 AI 모델 생성 학습데이터셋 구축 기술 개발",
       "detail": "정보통신기획평가원(IITP), 학습데이터 구축과 감정/감성 모델 개발"
     },
     {
-      "start": "2025.03", "end": "2025.12", "thread": "q3", "role": "참여연구원",
+      "start": "2025.03", "end": "2025.12",
+      "thread": "q3",
+      "role": "참여연구원",
       "title": "비대면 환경 사용자의 정량적 감정-감성 평가모델 개발 및 양방향 디지털 콘텐츠 적용 상용화",
       "detail": "정보통신기획평가원(IITP), 디지털 콘텐츠용 감정 평가 모델 설계"
     }
@@ -267,7 +377,10 @@
 
   "projects": [
     {
-      "id": "neurotruth", "start": "2026.04", "end": "2026.08", "thread": "q2", "tags": ["periph", "speech"],
+      "id": "neurotruth",
+      "start": "2026.04", "end": "2026.08",
+      "thread": "q2",
+      "tags": ["periph", "speech"],
       "title": "NeuroTruth",
       "sub": "웨어러블 생체신호 기반 갈망 추정과 중재 대화 멀티에이전트 앱",
       "role": "직접 개발",
@@ -275,12 +388,15 @@
       "stack": ["SKT A.X-K1", "A.X STT", "AWS Bedrock", "PPG/EDA 갈망 추정 모델"],
       "links": [{ "label": "코드", "href": "https://github.com/Neuro-AI-Lab/neurotruth" }],
       "videos": [
-        { "id": "J7jifjfpoHw", "label": "소개 영상(예선)" },
-        { "id": "wPaDhvDnDT0", "label": "본선 결과 영상" }
+        { "id": "wPaDhvDnDT0", "label": "본선 결과 영상" },
+        { "id": "J7jifjfpoHw", "label": "소개 영상(예선)" }
       ]
     },
     {
-      "id": "neurosync", "start": "2026.04", "end": "2026.08", "thread": "q2", "tags": ["speech"],
+      "id": "neurosync",
+      "start": "2026.04", "end": "2026.08",
+      "thread": "q2",
+      "tags": ["speech"],
       "title": "NeuroSync",
       "sub": "대화 문진과 의료진용 대시보드",
       "role": "프롬프트 엔지니어링, 멀티에이전트 구성",
@@ -288,12 +404,16 @@
       "stack": ["멀티에이전트 오케스트레이션", "프롬프트 버전 관리"],
       "links": [{ "label": "코드", "href": "https://github.com/Neuro-AI-Lab/neurosync" }],
       "videos": [
-        { "id": "ldzNPmrkJsM", "label": "소개 영상(예선)" },
-        { "id": "jHI6jXmLv9A", "label": "본선 결과 영상" }
+        { "id": "jHI6jXmLv9A", "label": "본선 결과 영상" },
+        { "id": "ldzNPmrkJsM", "label": "소개 영상(예선)" }
       ]
     },
     {
-      "id": "sofi", "start": "2023.05", "end": "2023.12", "thread": "origin", "tags": [],
+      "id": "sofi",
+      "start": "2023.05", "end": "2023.12",
+      "cover": "photo",
+      "thread": "origin",
+      "tags": [],
       "title": "SOFI",
       "sub": "저시력자를 위한 식품 정보 음성 안내 시제품",
       "role": "인식 백엔드 구현",
@@ -303,26 +423,30 @@
         { "label": "코드", "href": "https://github.com/dbrjsdn1220/21th-imbedded-sw-contest-sofi" },
         { "label": "webOS 소개글", "href": "https://www.webosose.org/blog/2024/01/17/embedded-sw-contest-2023-voidmian/" }
       ],
-      "videos": [
-        { "id": "BvKoWacaubA", "label": "소개 영상" },
-        { "id": "GVSaJLW1eDQ", "label": "발표와 시연 영상" }
-      ],
-      "photos": [
-        { "src": "media/sofi-award.jpg", "caption": "제21회 임베디드 소프트웨어 경진대회 시상식, 일반 부문 대상" }
-      ]
+      "videos": [{ "id": "BvKoWacaubA", "label": "소개 영상" }, { "id": "GVSaJLW1eDQ", "label": "발표와 시연 영상" }],
+      "photos": [{ "src": "media/sofi-award.jpg", "caption": "제21회 임베디드 소프트웨어 경진대회 시상식, 일반 부문 대상" }]
     }
   ],
 
   "honors": [
-    { "date": "2023.12", "type": "수상", "title": "제21회 임베디드 소프트웨어 경진대회 일반 부문 대상", "detail": "산업통상자원부 장관상, SOFI 팀", "project": "sofi",
-      "photo": { "src": "media/sofi-award.jpg", "caption": "제21회 임베디드 소프트웨어 경진대회 시상식" } },
+    {
+      "date": "2023.12",
+      "type": "수상",
+      "title": "제21회 임베디드 소프트웨어 경진대회 일반 부문 대상",
+      "detail": "산업통상자원부 장관상, SOFI 팀",
+      "project": "sofi",
+      "photo": { "src": "media/sofi-award.jpg", "caption": "제21회 임베디드 소프트웨어 경진대회 시상식" }
+    },
     { "date": "2023.12", "type": "수상", "title": "캡스톤디자인 ICT 장려상", "detail": "경남대학교" },
     { "date": "2023.02 ~ 2023.12", "type": "활동", "title": "멋쟁이사자처럼 AI 파트 멘토링 및 해커톤", "detail": "경남대학교" }
   ],
 
   "skills": [
     { "group": "연구 분야", "items": "생체신호 처리(EEG, PPG, EDA/GSR, 안구운동), 멀티모달 융합, 그래프 신경망(GCN, HAN), 그래프 대조학습" },
-    { "group": "AI 에이전트", "items": "멀티에이전트 구성(오케스트레이터, 대화, 안전 분류, 근거 검증, 인계 보고서 에이전트), 프롬프트 엔지니어링(버전 관리, 비진단 출력 검증, 반복 질문 차단, 위기 안내 우선 처리), LLM/STT API 연동(SKT A.X-K1, A.X STT, AWS Bedrock)" },
+    {
+      "group": "AI 에이전트",
+      "items": "멀티에이전트 구성(오케스트레이터, 대화, 안전 분류, 근거 검증, 인계 보고서 에이전트), 프롬프트 엔지니어링(버전 관리, 비진단 출력 검증, 반복 질문 차단, 위기 안내 우선 처리), LLM/STT API 연동(SKT A.X-K1, A.X STT, AWS Bedrock)"
+    },
     { "group": "언어/프레임워크", "items": "Python, PyTorch, TensorFlow/Keras, Flask, C, C#" }
   ]
 }
