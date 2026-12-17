@@ -422,7 +422,7 @@
         { "label": "데모", "href": "https://joonyoung-lee.site/sam-demo/" },
         { "label": "코드", "href": "https://github.com/LeeJY-KW/Self_Assessment_Manikin" }
       ],
-      "photos": [{ "src": "media/sam-scale.jpg", "caption": "SAM 그림 척도로 Dominance와 Liking을 고르는 평가 화면" }]
+      "photos": [{ "src": "media/sam-trial.jpg", "caption": "공개 데모의 평가 화면: 영상을 끝까지 본 뒤 SAM 그림 척도로 답합니다" }]
     },
     {
       "id": "sofi",
