@@ -416,12 +416,13 @@
       "title": "SAM Test",
       "sub": "영상 자극 감정 평가(Self-Assessment Manikin) 수집 웹",
       "role": "직접 개발",
-      "detail": "참가자가 짧은 영상을 끝까지 보고 SAM 척도로 감정을 평가하는 Flask 웹 앱을 직접 개발했습니다. 영상마다 Valence, Arousal, Dominance, Liking, Familiarity와 감정 범주 6개 문항에 답하고, 영상이 끝나야 문항이 열리며 앞으로 건너뛸 수 없습니다. 빠진 문항은 제출 전에 표시하고 서버에서도 값의 범위를 다시 검사합니다. 중간에 나갔다 와도 진행 상황이 이어지고 일정 개수마다 휴식 화면이 나오며, 관리자는 전체 결과를 CSV로 내려받습니다. 2026년에 화면을 새로 만들고 오라클 클라우드에 Cloudflare Tunnel로 배포했습니다.",
+      "detail": "참가자가 영상을 끝까지 보고 SAM 그림 척도로 감정을 평가하는 Flask 웹 앱을 직접 개발했습니다. Valence, Arousal, Dominance 등 6개 문항을 받아 범위를 검사하고, 관리자는 결과를 CSV로 내려받습니다. 오라클 클라우드에 Cloudflare Tunnel로 배포했습니다.",
       "stack": ["Python/Flask", "MySQL", "Oracle Cloud", "Cloudflare Tunnel"],
       "links": [
         { "label": "데모", "href": "https://joonyoung-lee.site/sam-demo/" },
         { "label": "코드", "href": "https://github.com/LeeJY-KW/Self_Assessment_Manikin" }
-      ]
+      ],
+      "photos": [{ "src": "media/sam-scale.jpg", "caption": "SAM 그림 척도로 Dominance와 Liking을 고르는 평가 화면" }]
     },
     {
       "id": "sofi",
