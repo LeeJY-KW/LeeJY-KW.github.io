@@ -70,3 +70,7 @@
 - 사진과 그림은 `media/`에 넣고 가로 800~1200px, 300KB 이하 JPG/PNG로 줄여서 올립니다. 검사 도구가 파일이 있는지 확인합니다.
 
 링크 점검: `python -I tools/check_cv.py cv.json --links`를 실행하면 cv.json의 모든 링크를 실제로 열어 보고 깨진 링크를 알려 줍니다. 인터넷이 필요해서 기본 검사에서는 꺼 두었습니다. 출판사 사이트가 자동 접속을 막는 경우(403 등)는 깨진 링크로 보지 않습니다.
+
+## CSS/JS를 고친 뒤
+
+사이트 앞단의 Cloudflare가 CSS/JS를 몇 시간씩 저장해 두기 때문에, 페이지는 `cv-site.css?v=...`처럼 파일 내용으로 만든 버전을 붙여 불러옵니다. `cv-site.css`, `cv-core.js`, `cv-ui.js`, `cv-site.js`를 고쳤다면 커밋 전에 `python -I tools/check_cv.py cv.json --stamp`를 한 번 실행해 세 페이지의 버전을 맞춥니다. 맞추지 않으면 검사가 알려 줍니다. `cv.json`만 고칠 때는 필요 없습니다.

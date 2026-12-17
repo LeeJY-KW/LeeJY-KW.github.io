@@ -1,7 +1,8 @@
 """Validate cv.json before it is published.
 
-Usage: python -I tools/check_cv.py cv.json [--links]
+Usage: python -I tools/check_cv.py cv.json [--links] [--stamp]
 Exit code 0 = OK, 1 = problems found (printed one per line).
+--stamp rewrites the ?v= version on the CSS/JS links in the HTML pages (run it after editing them).
 --links also opens every href and reports broken ones (needs network; off by default
 so the offline check stays fast and deterministic).
 Run it after every automated update so a broken or rule-breaking file never reaches the site.
@@ -189,6 +190,32 @@ def check_links(cv):
     return errs
 
 
+# The site sits behind a CDN that keeps CSS/JS for hours, so each page links them as file?v=<content hash>.
+# A changed file gets a new URL and visitors never mix old code with new data.
+PAGES = ["index.html", "research-cv/index.html", "item/index.html"]
+ASSETS = ["cv-site.css", "cv-core.js", "cv-ui.js", "cv-site.js"]
+
+
+def asset_versions(root, stamp=False):
+    import hashlib
+    errs = []
+    ver = {a: hashlib.sha1(open(os.path.join(root, a), "rb").read().replace(b"\r\n", b"\n")).hexdigest()[:8] for a in ASSETS}
+    for page in PAGES:
+        path = os.path.join(root, page)
+        if not os.path.isfile(path):
+            continue
+        html = open(path, encoding="utf-8").read()
+        new = html
+        for a, v in ver.items():
+            new = re.sub(r'((?:href|src)="(?:\.\./)?' + re.escape(a) + r')(?:\?v=[0-9a-f]*)?"', rf'\1?v={v}"', new)
+        if new != html:
+            if stamp:
+                open(path, "w", encoding="utf-8", newline="\n").write(new)
+            else:
+                errs.append(f"{page}: CSS/JS 버전 표시가 파일 내용과 다릅니다. python -I tools/check_cv.py cv.json --stamp 로 맞추세요")
+    return errs
+
+
 def main():
     # Windows consoles default to cp1252/cp949; force UTF-8 so Korean messages never crash the check.
     if hasattr(sys.stdout, "reconfigure"):
@@ -201,7 +228,9 @@ def main():
     except (OSError, json.JSONDecodeError) as e:
         print(f"{src}: 읽을 수 없습니다 ({e})")
         return 1
-    errs = check(cv, os.path.dirname(os.path.abspath(src)))
+    root = os.path.dirname(os.path.abspath(src))
+    errs = check(cv, root)
+    errs += asset_versions(root, stamp="--stamp" in sys.argv)
     if "--links" in sys.argv:
         errs += check_links(cv)
     for e in errs:
