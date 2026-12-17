@@ -7,6 +7,7 @@ so the offline check stays fast and deterministic).
 Run it after every automated update so a broken or rule-breaking file never reaches the site.
 """
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -22,6 +23,8 @@ FORBIDDEN = {
 }
 KINDS = {"journal", "submitted", "conf"}
 DATE = re.compile(r"^\d{4}\.\d{2}$")
+ITEM_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+YOUTUBE_ID = re.compile(r"^[\w-]{11}$")
 # Section ids a profile may move to the front, across all designs.
 SECTIONS = {"news", "research", "featured", "questions", "papers", "record", "funding", "projects", "skills"}
 
@@ -37,7 +40,7 @@ def walk(node, path="$"):
         yield path, node
 
 
-def check(cv):
+def check(cv, root="."):
     errs = []
     need = lambda obj, keys, where: errs.extend(
         f"{where}: '{k}' 값이 없습니다" for k in keys if not obj.get(k))
@@ -67,6 +70,44 @@ def check(cv):
     for i, p in enumerate(cv.get("publications", [])):
         if p.get("date") and not DATE.match(str(p["date"])):
             errs.append(f"$.publications[{i}].date: YYYY.MM 형식이어야 합니다")
+
+    # Papers and projects need unique ids: each one gets a detail page at /item/?id=<id>.
+    seen_ids = {}
+    for sec in ("publications", "projects"):
+        for i, it in enumerate(cv.get(sec, [])):
+            w = f"$.{sec}[{i}]"
+            iid = it.get("id")
+            if not iid or not ITEM_ID.match(str(iid)):
+                errs.append(f"{w}.id: 소문자, 숫자, -로 된 id가 필요합니다 (상세 페이지 주소)")
+            elif iid in seen_ids:
+                errs.append(f"{w}.id: '{iid}'가 {seen_ids[iid]}와 겹칩니다")
+            else:
+                seen_ids[iid] = w
+            for j, v in enumerate(it.get("videos", [])):
+                if not YOUTUBE_ID.match(str(v.get("id", ""))):
+                    errs.append(f"{w}.videos[{j}].id: 유튜브 영상 id(11자)여야 합니다")
+                if not v.get("label"):
+                    errs.append(f"{w}.videos[{j}]: 'label' 값이 없습니다")
+            media = [(f"{w}.photos[{j}]", ph) for j, ph in enumerate(it.get("photos", []))]
+            if it.get("figure"):
+                media.append((f"{w}.figure", it["figure"]))
+            for where, m in media:
+                src = str(m.get("src", ""))
+                if not src or re.match(r"^[a-z][a-z0-9+.-]*:|^//", src, re.I):
+                    errs.append(f"{where}.src: 사이트 안의 상대 경로여야 합니다")
+                elif not os.path.isfile(os.path.join(root, src)):
+                    errs.append(f"{where}.src: 파일이 없습니다 ({src})")
+    projects = {p.get("id") for p in cv.get("projects", [])}
+    for i, h in enumerate(cv.get("honors", [])):
+        if h.get("project") and h["project"] not in projects:
+            errs.append(f"$.honors[{i}].project: projects에 없는 id '{h['project']}'")
+        if h.get("photo"):
+            src = str(h["photo"].get("src", ""))
+            if not os.path.isfile(os.path.join(root, src)):
+                errs.append(f"$.honors[{i}].photo.src: 파일이 없습니다 ({src})")
+    for i, t in enumerate(cv.get("threads", [])):
+        if "data" in t and not (isinstance(t["data"], list) and all(isinstance(d, str) and d for d in t["data"])):
+            errs.append(f"$.threads[{i}].data: 문자열 배열이어야 합니다")
 
     for key, prof in (cv.get("profiles") or {}).items():
         w = f"$.profiles.{key}"
@@ -134,7 +175,7 @@ def main():
     except (OSError, json.JSONDecodeError) as e:
         print(f"{src}: 읽을 수 없습니다 ({e})")
         return 1
-    errs = check(cv)
+    errs = check(cv, os.path.dirname(os.path.abspath(src)))
     if "--links" in sys.argv:
         errs += check_links(cv)
     for e in errs:

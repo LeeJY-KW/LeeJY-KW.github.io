@@ -153,5 +153,40 @@
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
   }
 
-  window.CVUI = { reduce, typeRoles, reveals, countUp, bars, chips, spy, copyButtons, spotlight, theme, toTop, progress };
+  // Media viewer: a YouTube preview loads the real player only when clicked (privacy-enhanced
+  // domain, nothing from YouTube runs before that); tabs switch between videos and photos and
+  // put any playing video back to its preview so two never play at once.
+  function media() {
+    if (media.bound) return;
+    media.bound = true;
+    document.addEventListener("click", (e) => {
+      const yt = e.target.closest(".yt[data-yt]");
+      if (yt) {
+        const id = yt.dataset.yt;
+        if (!/^[\w-]{11}$/.test(id)) return;
+        const box = yt.parentElement;
+        box._lite = box.innerHTML;
+        const f = document.createElement("iframe");
+        f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+        f.title = yt.getAttribute("aria-label") || "YouTube 영상";
+        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        f.allowFullscreen = true;
+        f.referrerPolicy = "strict-origin-when-cross-origin";
+        box.replaceChildren(f);
+        return;
+      }
+      const tab = e.target.closest(".mtabs [data-m]");
+      if (!tab) return;
+      const m = tab.closest(".media");
+      m.querySelectorAll(".mtabs [data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b === tab)));
+      m.querySelectorAll(".mpane").forEach((pane) => {
+        const on = pane.dataset.i === tab.dataset.m;
+        pane.hidden = !on;
+        const box = pane.querySelector(".mbox");
+        if (!on && box && box._lite) { box.innerHTML = box._lite; box._lite = null; }
+      });
+    });
+  }
+
+  window.CVUI = { reduce, typeRoles, reveals, countUp, bars, chips, spy, copyButtons, spotlight, theme, toTop, progress, media };
 })();

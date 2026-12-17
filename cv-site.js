@@ -1,4 +1,4 @@
-// Renders the published CV pages from cv.json. Shared by index.html (research) and ai.html (industry).
+// Renders the CV pages from cv.json: / (AI developer), /research-cv/ (research) and /item/?id= (detail).
 document.documentElement.classList.add("js");
 const I = {
   out: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>',
@@ -129,12 +129,90 @@ function thumb(p) {
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="w">${body}</g>${g}</svg>`;
 }
 
-CVCore.boot(function (raw) {
-  // Each page names its profile on <html data-variant>; content and layout code are shared.
-  const cv = CVCore.variant(raw, document.documentElement.dataset.variant || "research");
-  const C = CVCore, esc = C.esc, $ = (s) => document.querySelector(s);
+Object.assign(I, {
+  play: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  img: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/></svg>',
+  back: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'
+});
+
+/* ---------- Shared building blocks (main pages and detail page) ---------- */
+const ytOk = (id) => /^[\w-]{11}$/.test(String(id || ""));
+const relSrc = (src) => src && !/^[a-z][a-z0-9+.-]*:/i.test(src) && !String(src).startsWith("//");
+
+function makeKit(cv) {
+  const C = CVCore, esc = C.esc;
   const root = document.documentElement.dataset;
   const base = root.base || "";
+  const from = (cv.variant && cv.variant.key) || "research";
+  const itemHref = (id) => `${base}item/?id=${encodeURIComponent(id)}&from=${encodeURIComponent(from)}`;
+  const linkA = (ls) => (ls || []).filter((l) => l.href).map((l) => `<a href="${C.safeHref(l.href)}">${esc(l.label)} ${I.out}</a>`).join("");
+  const sig = (tags) => (tags && tags.length ? `<span class="sig">${tags.map((k) => `<span class="${esc(k)}">${C.tagName(cv, k)}</span>`).join("")}</span>` : "");
+  const sigRow = (tags) => (tags && tags.length ? `<p class="sigrow"><span class="k2">사용 신호</span>${sig(tags)}</p>` : "");
+  // One legend explains what the coloured dots mean, wherever they appear.
+  const legend = () => `<p class="legend" aria-label="점 색은 사용한 신호 종류입니다">${Object.keys(cv.tagNames || {}).map((k) => `<span class="sig"><span class="${esc(k)}">${C.tagName(cv, k)}</span></span>`).join("")}</p>`;
+  const head = (id, title, extra) => `<div class="sh"><h2 id="h-${id}">${title}</h2>${extra || ""}</div>`;
+
+  // Paper visual: the model figure when cv.json provides one, otherwise the signal sketch.
+  const paperArt = (p) => (p.figure && relSrc(p.figure.src)
+    ? `<img src="${esc(base + p.figure.src)}" alt="${esc(p.figure.caption || p.title)}" loading="lazy">`
+    : thumb(p));
+
+  // Videos load only on click (privacy-enhanced embed); photos and videos share one tabbed viewer.
+  function media(p, big) {
+    const items = [
+      ...(p.videos || []).filter((v) => ytOk(v.id)).map((v) => ({ t: "v", ...v })),
+      ...(p.photos || []).filter((ph) => relSrc(ph.src)).map((ph) => ({ t: "p", label: "사진", ...ph }))
+    ];
+    if (!items.length) return "";
+    const pane = (m, i) => (m.t === "v"
+      ? `<div class="mpane" data-i="${i}"${i ? " hidden" : ""}><div class="mbox"><button class="yt" type="button" data-yt="${m.id}" aria-label="${esc(p.title)} ${esc(m.label)} 재생">
+          <img src="https://i.ytimg.com/vi/${m.id}/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true">${I.play}</span></button></div>
+          <p class="mcap"><span>${esc(m.label)}</span><a href="https://www.youtube.com/watch?v=${m.id}">YouTube에서 보기 ${I.out}</a></p></div>`
+      : `<div class="mpane" data-i="${i}"${i ? " hidden" : ""}><div class="mbox photo"><img src="${esc(base + m.src)}" alt="${esc(m.caption || p.title)}" loading="lazy"></div>
+          ${m.caption ? `<p class="mcap"><span>${esc(m.caption)}</span></p>` : ""}</div>`);
+    return `<div class="media${big ? " big" : ""}">${items.map(pane).join("")}
+      ${items.length > 1 ? `<div class="mtabs" role="group" aria-label="영상과 사진 고르기">${items.map((m, i) =>
+        `<button type="button" data-m="${i}" aria-pressed="${i === 0}">${m.t === "v" ? I.play : I.img}${esc(m.t === "v" ? m.label : "사진")}</button>`).join("")}</div>` : ""}</div>`;
+  }
+
+  // Everything that came out of one research question, linked where a detail page exists.
+  function related(threadId, skipId) {
+    const rows = [];
+    C.pubs(cv).filter((p) => p.thread === threadId && p.id !== skipId).forEach((p) =>
+      rows.push(`<li><span class="badge k-pub">논문</span><a href="${itemHref(p.id)}" ${p.lang ? `lang="${esc(p.lang)}"` : ""}>${esc(p.title)}</a></li>`));
+    (cv.projects || []).filter((p) => p.thread === threadId && p.id !== skipId).forEach((p) =>
+      rows.push(`<li><span class="badge k-proj">프로젝트</span><a href="${itemHref(p.id)}">${esc(p.title)}, ${esc(p.sub)}</a></li>`));
+    (cv.patents || []).filter((p) => p.thread === threadId).forEach((p) =>
+      rows.push(`<li><span class="badge k-pat">특허</span><span>${esc(p.title)}</span></li>`));
+    (cv.grants || []).filter((g) => g.thread === threadId).forEach((g) =>
+      rows.push(`<li><span class="badge k-grant">과제</span><span>${esc(g.title)}</span></li>`));
+    return rows.length ? `<ul class="rel">${rows.join("")}</ul>` : "";
+  }
+  const dataList = (t) => (t && t.data && t.data.length ? `<ul class="data">${t.data.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : "");
+
+  const bar = (nav, tools) => `<div class="wrap">
+    <a class="brand" href="${nav ? "#top" : (from === "research" ? `${base}research-cv/` : base || "./")}">${esc(cv.name.ko)}<span lang="en">${esc(cv.name.en)}</span></a>
+    ${nav ? `<nav class="menu" aria-label="섹션 이동">${nav.map(([id, l]) => `<a href="#${id}" data-id="${id}">${l}</a>`).join("")}</nav>` : ""}
+    <div class="tools">${tools}
+      <a class="btn" href="${C.safeHref(cv.github)}" aria-label="GitHub">${I.gh}<span>GitHub</span></a>
+      <button class="btn dark" type="button" onclick="window.print()" aria-label="PDF로 저장">${I.pdf}<span>PDF 저장</span></button>
+    </div></div>`;
+
+  return { C, esc, base, from, itemHref, linkA, sig, sigRow, legend, head, paperArt, media, related, dataList, bar };
+}
+
+function startEffects() {
+  const $ = (s) => document.querySelector(s);
+  CVUI.reveals(); CVUI.countUp(); CVUI.bars(); CVUI.copyButtons(); CVUI.media();
+  CVUI.toTop($("#totop")); CVUI.progress($("#progress"));
+  addEventListener("scroll", () => $("#bar").classList.toggle("scrolled", scrollY > 10), { passive: true });
+}
+
+/* ---------- Main pages: / (AI developer) and /research-cv/ (research) ---------- */
+function renderMain(cv) {
+  const K = makeKit(cv), { C, esc, base, itemHref, linkA, sig, sigRow, legend, head, paperArt, media, related, dataList } = K;
+  const $ = (s) => document.querySelector(s);
+  const root = document.documentElement.dataset;
   const hero = cv.hero || {};
   const all = C.pubs(cv);
   const n = (k) => (cv.publications || []).filter((p) => p.kind === k).length;
@@ -145,32 +223,19 @@ CVCore.boot(function (raw) {
   const fpi = fp ? all.indexOf(fp) : -1;
   const LABEL = { featured: "대표 연구", questions: "연구 질문", papers: "논문", record: "연도별 기록", funding: "과제와 특허", projects: "프로젝트", skills: "수상과 기술", contact: "연락" };
   const ORDER = C.ordered(cv, ["featured", "questions", "papers", "record", "funding", "projects", "skills"]).concat(["contact"]);
-  const NAV = ORDER.map((id) => [id, LABEL[id]]);
   const devFirst = cv.variant.lead[0] === "projects";
 
-  $("#bar").innerHTML = `<div class="wrap">
-    <a class="brand" href="#top">${esc(cv.name.ko)}<span lang="en">${esc(cv.name.en)}</span></a>
-    <nav class="menu" aria-label="섹션 이동">${NAV.map(([id, l]) => `<a href="#${id}" data-id="${id}">${l}</a>`).join("")}</nav>
-    <div class="tools">
-      ${root.alt ? `<a class="btn alt" href="${esc(root.alt)}">${esc(root.altLabel || "다른 버전")}</a>` : ""}
-      <a class="btn" href="${C.safeHref(cv.github)}" aria-label="GitHub">${I.gh}<span>GitHub</span></a>
-      <button class="btn dark" type="button" onclick="window.print()" aria-label="PDF로 저장">${I.pdf}<span>PDF 저장</span></button>
-    </div></div>`;
+  $("#bar").innerHTML = K.bar(ORDER.map((id) => [id, LABEL[id]]),
+    root.alt ? `<a class="btn alt" href="${esc(root.alt)}">${esc(root.altLabel || "다른 버전")}</a>` : "");
 
-  const linkA = (ls) => (ls || []).filter((l) => l.href).map((l) => `<a href="${C.safeHref(l.href)}">${esc(l.label)} ${I.out}</a>`).join("");
-  const sig = (tags) => (tags && tags.length ? `<span class="sig">${tags.map((k) => `<span class="${esc(k)}">${C.tagName(cv, k)}</span>`).join("")}</span>` : "");
   const num = (s) => parseFloat(String(s)) || 0;
-  const head = (id, title, sub) => `<div class="sh"><h2 id="h-${id}">${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>`;
   const R = rng(7);
   const trace = `<svg class="trace" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
       <path pathLength="1" d="${wave("eeg", 0, 1440, 92, 26, R)}" stroke="#0e7c74" stroke-opacity=".22"/>
       <path pathLength="1" d="${wave("eye", 0, 1440, 118, 18, R)}" stroke="#c98a1b" stroke-opacity=".2" style="animation-delay:.6s"/></svg>`;
-
   const evs = C.events(cv);
   const years = [...new Set(evs.map((e) => e.y))];
   const cats = Object.keys(C.CAT).filter((c) => evs.some((e) => e.cat === c));
-  const outs = (id) => [["논문", cv.publications], ["특허", cv.patents], ["과제", cv.grants], ["프로젝트", cv.projects]]
-    .map(([k, a]) => [k, (a || []).filter((x) => x.thread === id).length]).filter(([, v]) => v);
   const tagsOf = (id) => [...new Set([cv.publications, cv.patents, cv.projects].flatMap((a) => (a || []).filter((x) => x.thread === id).flatMap((x) => x.tags || [])))];
   const ab = r && r.ablation;
   const abMax = ab ? Math.max(...ab.items.map((i) => Number(i.value) || 0)) : 0;
@@ -196,15 +261,16 @@ CVCore.boot(function (raw) {
         </div>
       </div>
       <div class="card me a3">
-        ${cv.photo ? `<img src="${esc(base + cv.photo)}" alt="${esc(cv.name.ko)} 프로필 사진" width="713" height="951">` : ""}
-        <dl>${(hero.meta || []).map((m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join("")}
-          <div><dt>수정</dt><dd>${C.updated(cv)}</dd></div></dl>
+        ${cv.photo ? `<img src="${esc(base + cv.photo)}" alt="${esc(cv.name.ko)} 프로필 사진" width="720" height="960">` : ""}
+        <dl>${(hero.meta || []).map((m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join("")}</dl>
       </div>
     </div>
   </div>`;
+
   const S = {};
+  const realFig = fp && fp.figure && relSrc(fp.figure.src);
   S.featured = r && fp ? `<section id="featured" aria-labelledby="h-featured"><div class="wrap">
-    ${head("featured", "대표 연구", "논문 한 편을 프로젝트 페이지처럼 정리했습니다")}
+    ${head("featured", "대표 연구")}
     <article class="card feat reveal">
       <div class="ptop" lang="en">
         <p class="venue" lang="ko"><span>${esc(r.source)}</span>${fp.role ? `<span class="role">${esc(fp.role)}</span>` : ""}</p>
@@ -215,16 +281,19 @@ CVCore.boot(function (raw) {
           <button class="btn" type="button" data-copy="bib-feat">${I.copy}<span class="lbl">BibTeX 복사</span></button>
         </div>
       </div>
-      <figure class="fig" id="fig">
+      ${realFig ? `<figure class="fig real"><a href="${esc(base + fp.figure.src)}" aria-label="그림 크게 보기"><img src="${esc(base + fp.figure.src)}" alt="${esc(fp.figure.caption || fp.title)}"></a>
+          ${fp.figure.caption ? `<figcaption><span>${esc(fp.figure.caption)}</span></figcaption>` : ""}</figure>`
+        : `<figure class="fig" id="fig">
         <div class="scroller">${methodFigure(["중립", "슬픔", "공포", "기쁨"])}</div>
-        <figcaption><span><b>그림 1.</b> 처리 흐름을 직접 다시 그린 그림입니다. <span class="swipe">옆으로 밀어 보세요.</span></span>
+        <figcaption><span><b>그림 1.</b> MDA-GCL 처리 흐름 <span class="swipe">(옆으로 밀어 보세요)</span></span>
           <button class="replay" type="button" id="replay">${I.replay}다시 재생</button></figcaption>
-      </figure>
+      </figure>`}
       <div class="two">
         <div>
           <p class="k">풀고 싶었던 질문</p>
           ${rt ? `<p class="q">${esc(rt.question)}</p><p class="a">${esc(rt.answer)}</p>${rt.note ? `<p class="n">${esc(rt.note)}</p>` : ""}` : ""}
-          ${sig(fp.tags)}
+          ${rt && rt.data ? `<p class="k2 gap">사용한 데이터</p>${dataList(rt)}` : ""}
+          ${sigRow(fp.tags)}
         </div>
         <div>
           <p class="k">${esc(r.caption)}</p>
@@ -247,35 +316,40 @@ CVCore.boot(function (raw) {
       </details>
     </article>
   </div></section>` : "";
+
   S.questions = `<section id="questions" aria-labelledby="h-questions"><div class="wrap">
-    ${head("questions", "연구 질문", "논문, 특허, 과제가 어떤 질문에서 나왔는지 묶었습니다")}
+    ${head("questions", "연구 질문")}
     <ol class="qs">${(cv.threads || []).filter((t) => !r || t.id !== r.thread).map((t) => `
       <li class="card qc reveal"><h3>${esc(t.question)}</h3><p>${esc(t.answer)}</p>
-        <div class="foot">${outs(t.id).map(([k, v], i) => `<span class="pill ${i ? "" : "ink"}">${k} ${v}</span>`).join("")}${sig(tagsOf(t.id))}</div></li>`).join("")}</ol>
+        ${t.data && t.data.length ? `<div class="qd"><p class="k2">사용한 데이터</p>${dataList(t)}</div>` : ""}
+        ${related(t.id) ? `<div class="qd"><p class="k2">관련 성과</p>${related(t.id)}</div>` : ""}
+        <div class="qd last">${sigRow(tagsOf(t.id))}</div></li>`).join("")}</ol>
   </div></section>`;
+
   S.papers = `<section id="papers" aria-labelledby="h-papers"><div class="wrap">
-    ${head("papers", "논문", `${C.counts(cv)}. 썸네일은 사용한 신호를 그린 것입니다`)}
+    ${head("papers", "논문", `<p>${C.counts(cv)}</p>`)}
+    ${legend()}
     <div class="card pubs reveal">${C.kinds(cv).map((k) => `
       <p class="grp">${esc(C.kindName(k))}</p>
       <ol>${all.filter((p) => p.kind === k).map((p) => {
-        const i = all.indexOf(p), t = C.thread(cv, p.thread);
+        const i = all.indexOf(p);
         return `<li class="pub ${p === fp ? "star" : ""}">
-          <div class="th">${thumb(p)}</div>
+          <a class="th${p.figure ? " fig-img" : ""}" href="${itemHref(p.id)}" tabindex="-1" aria-hidden="true">${paperArt(p)}</a>
           <div>
-            <h3 ${p.lang ? `lang="${esc(p.lang)}"` : ""}>${esc(p.title)}</h3>
+            <h3 ${p.lang ? `lang="${esc(p.lang)}"` : ""}><a href="${itemHref(p.id)}">${esc(p.title)}</a></h3>
             <p class="au">${C.authors(p)}</p>
             <p class="vn">${esc(p.venue)}${p.where ? `, ${esc(p.where)}` : ""}, ${p.kind === "submitted" ? "심사 중" : esc(p.date || p.year)}</p>
-            ${t ? `<p class="why"><b>연구 질문</b> ${esc(t.question)}</p>` : ""}
             <div class="row">${sig(p.tags)}
-              <span class="lk">${linkA(p.links)}${p.kind !== "submitted" ? `<button type="button" data-copy="bib-${i}">${I.copy}<span class="lbl">BibTeX</span></button>` : ""}</span>
+              <span class="lk">${linkA(p.links)}${p.kind !== "submitted" ? `<button type="button" data-copy="bib-${i}">${I.copy}<span class="lbl">BibTeX</span></button>` : ""}<a href="${itemHref(p.id)}">자세히</a></span>
             </div>
             ${p.kind !== "submitted" ? `<template id="bib-${i}">${esc(C.bibtex(p, i))}</template>` : ""}
           </div></li>`;
       }).join("")}</ol>`).join("")}
     </div>
   </div></section>`;
+
   S.record = `<section id="record" aria-labelledby="h-record"><div class="wrap">
-    ${head("record", "연도별 기록", "cv.json의 날짜에서 자동으로 만들어집니다")}
+    ${head("record", "연도별 기록")}
     <div class="chips" role="group" aria-label="기록 종류로 거르기">
       <button class="chip" type="button" data-f="all" aria-pressed="true">전체 ${evs.length}</button>
       ${cats.map((c) => `<button class="chip" type="button" data-f="${c}" aria-pressed="false">${C.CAT[c]} ${evs.filter((e) => e.cat === c).length}</button>`).join("")}
@@ -283,6 +357,7 @@ CVCore.boot(function (raw) {
     <div class="card rec reveal">${years.map((y) => `<div class="yg"><p>${y}</p><ol>${evs.filter((e) => e.y === y).map((e) => `
       <li class="ev" data-c="${e.cat}"><span class="m">${e.m ? `${Number(e.m)}월` : ""}</span><span><span class="badge k-${e.cat}">${C.CAT[e.cat]}</span></span><span class="t">${esc(e.title)}</span></li>`).join("")}</ol></div>`).join("")}</div>
   </div></section>`;
+
   S.funding = `<section id="funding" aria-labelledby="h-funding"><div class="wrap">
     ${head("funding", "과제와 특허")}
     <div class="cols">
@@ -292,14 +367,33 @@ CVCore.boot(function (raw) {
         <li class="li"><p class="d">${C.range(p)}</p><p class="t">${esc(p.title)}</p><p class="x">${esc(p.detail)}</p><span class="pill">특허 ${esc(p.status || "출원")}</span></li>`).join("")}</ol></div>
     </div>
   </div></section>`;
+
+  // Projects as showcases: video or photo next to the write-up, each with its own detail page.
   S.projects = `<section id="projects" aria-labelledby="h-projects"><div class="wrap">
     ${head("projects", "프로젝트")}
-    <div class="projs">${C.byDateDesc(cv.projects).map((p) => `
-      <article class="card pj reveal"><p class="d">${C.range(p)}</p><h3 lang="en">${esc(p.title)}</h3><p class="s">${esc(p.sub)}</p><p>${esc(p.detail)}</p>
-        ${p.links && p.links.length ? `<div class="lk">${linkA(p.links)}</div>` : ""}</article>`).join("")}</div>
+    <div class="shows">${C.byDateDesc(cv.projects).map((p) => `
+      <article class="card show reveal" id="p-${esc(p.id)}">
+        ${media(p)}
+        <div class="sbody">
+          <p class="d">${C.range(p)}${p.role ? `<span class="pill ink">${esc(p.role)}</span>` : ""}</p>
+          <h3 lang="en"><a href="${itemHref(p.id)}">${esc(p.title)}</a></h3>
+          <p class="s">${esc(p.sub)}</p>
+          <p class="x">${esc(p.detail)}</p>
+          ${p.stack && p.stack.length ? `<div class="skills">${p.stack.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+          <div class="lk">${linkA(p.links)}<a class="more" href="${itemHref(p.id)}">자세히 보기</a></div>
+        </div>
+      </article>`).join("")}</div>
   </div></section>`;
+
+  const shown = (cv.honors || []).filter((h) => h.photo && relSrc(h.photo.src));
+  const proj = (id) => (cv.projects || []).find((p) => p.id === id);
   S.skills = `<section id="skills" aria-labelledby="h-skills"><div class="wrap">
     ${head("skills", "수상과 기술")}
+    ${shown.map((h) => `<article class="card award reveal">
+      <figure><img src="${esc(base + h.photo.src)}" alt="${esc(h.photo.caption || h.title)}" loading="lazy"></figure>
+      <div><p class="d">${C.range(h)}<span class="pill ink">${esc(h.type || "수상")}</span></p><h3>${esc(h.title)}</h3><p class="x">${esc(h.detail)}</p>
+        ${h.project && proj(h.project) ? `<div class="lk"><a class="more" href="${itemHref(h.project)}">${esc(proj(h.project).title)} 프로젝트 보기</a></div>` : ""}</div>
+    </article>`).join("")}
     <div class="cols">
       <div class="card pane reveal"><h3>수상과 활동</h3><ol>${C.byDateDesc(cv.honors).map((h) => `
         <li class="li"><p class="d">${C.range(h)}</p><p class="t">${esc(h.title)}</p><p class="x">${esc(h.detail)}</p><span class="pill ${h.type === "활동" ? "" : "ink"}">${esc(h.type || "수상")}</span></li>`).join("")}</ol></div>
@@ -307,6 +401,7 @@ CVCore.boot(function (raw) {
         <div class="skills">${String(s.items).split(/,\s*(?![^()]*\))/).map((x) => `<span>${esc(x.trim())}</span>`).join("")}</div>`).join("")}</div>
     </div>
   </div></section>`;
+
   S.contact = `<section id="contact" aria-labelledby="h-contact"><div class="wrap">
     <div class="contact reveal">
       <div><h2 id="h-contact">연구나 채용 관련 문의는<br>GitHub로 연락 주세요.</h2>
@@ -314,14 +409,13 @@ CVCore.boot(function (raw) {
       <a class="btn" href="${C.safeHref(cv.github)}">${I.gh}GitHub 열기</a>
     </div>
   </div></section>`;
-  const FOOT = `<footer><div class="wrap">${esc(cv.name.ko)}, ${C.updated(cv)} 기준. 모든 내용은 cv.json에서 읽어 옵니다.</div></footer>`;
+  const FOOT = `<footer><div class="wrap">${esc(cv.name.ko)} <span lang="en">${esc(cv.name.en)}</span></div></footer>`;
   $("#main").innerHTML = HERO + ORDER.map((id) => S[id] || "").join("") + FOOT;
 
   CVUI.typeRoles($("#typed"), hero.roles);
-  CVUI.reveals(); CVUI.countUp(); CVUI.bars(); CVUI.copyButtons();
-  CVUI.spy(".menu a"); CVUI.toTop($("#totop")); CVUI.progress($("#progress"));
+  startEffects();
+  CVUI.spy(".menu a");
   CVUI.chips(document.querySelector("#record .chips"), "#record .ev", "#record .yg");
-  addEventListener("scroll", () => $("#bar").classList.toggle("scrolled", scrollY > 10), { passive: true });
 
   // The method figure plays once when it scrolls into view; "다시 재생" restarts it.
   const fig = $("#fig");
@@ -331,4 +425,72 @@ CVCore.boot(function (raw) {
     else new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { play(); io.disconnect(); } }), { threshold: .2 }).observe(fig);
     $("#replay").addEventListener("click", play);
   }
+}
+
+/* ---------- Detail page: /item/?id=<paper or project id>&from=<profile> ---------- */
+function renderItem(raw) {
+  const params = new URLSearchParams(location.search);
+  const cv = CVCore.variant(raw, params.get("from") === "general" ? "general" : "research");
+  const K = makeKit(cv), { C, esc, base, from, linkA, sig, sigRow, paperArt, media, related, dataList } = K;
+  const $ = (s) => document.querySelector(s);
+  const id = params.get("id") || "";
+  const all = C.pubs(cv);
+  const paper = all.find((p) => p.id === id);
+  const project = (cv.projects || []).find((p) => p.id === id);
+  const backHref = from === "general" ? base || "./" : `${base}research-cv/`;
+  const backTo = (hash) => `${backHref}${hash}`;
+  $("#bar").innerHTML = K.bar(null, `<a class="btn alt" href="${backTo(paper ? "#papers" : project ? "#projects" : "")}">${I.back}목록으로</a>`);
+
+  const box = (title, body) => (body ? `<section class="dsec reveal"><h2>${title}</h2>${body}</section>` : "");
+  let html;
+  if (paper) {
+    const i = all.indexOf(paper), t = C.thread(cv, paper.thread);
+    const isFeat = cv.results && cv.results.thread === paper.thread && all.find((p) => p.thread === cv.results.thread && p.kind === "journal") === paper;
+    document.title = `${paper.title} | ${cv.name.ko}`;
+    html = `<article class="wrap detail">
+      <header class="dhead reveal" ${paper.lang ? `lang="${esc(paper.lang)}"` : ""}>
+        <p class="venue" lang="ko"><span>${esc(C.kindName(paper.kind))}</span><span>${esc(paper.venue)}${paper.where ? `, ${esc(paper.where)}` : ""}</span>
+          <span>${paper.kind === "submitted" ? "심사 중" : esc(paper.date || paper.year)}</span>${paper.role ? `<span class="role">${esc(paper.role)}</span>` : ""}</p>
+        <h1>${esc(paper.title)}</h1>
+        <p class="au">${C.authors(paper)}</p>
+        <div class="cta" lang="ko">${(paper.links || []).filter((l) => l.href).map((l, j) => `<a class="btn ${j ? "" : "dark"}" href="${C.safeHref(l.href)}">${esc(l.label)} ${I.out}</a>`).join("")}
+          ${paper.kind !== "submitted" ? `<button class="btn" type="button" data-copy="bib-d">${I.copy}<span class="lbl">BibTeX 복사</span></button>` : ""}
+          ${isFeat ? `<a class="btn" href="${backTo("#featured")}">결과와 그림 보기</a>` : ""}</div>
+      </header>
+      <figure class="dfig card reveal${paper.figure ? "" : " sketch"}">${paper.figure && relSrc(paper.figure.src) ? `<a href="${esc(base + paper.figure.src)}" aria-label="그림 크게 보기">${paperArt(paper)}</a>` : paperArt(paper)}
+        ${paper.figure && paper.figure.caption ? `<figcaption>${esc(paper.figure.caption)}</figcaption>` : ""}</figure>
+      ${paper.summary ? box("요약", `<p>${esc(paper.summary)}</p>`) : ""}
+      ${t ? box("연구 질문", `<p class="q">${esc(t.question)}</p><p>${esc(t.answer)}</p>${t.data ? `<p class="k2 gap">사용한 데이터</p>${dataList(t)}` : ""}${sigRow(paper.tags)}`) : sigRow(paper.tags)}
+      ${t ? box("같은 질문에서 나온 성과", related(t.id, paper.id)) : ""}
+      ${paper.kind !== "submitted" ? box("BibTeX", `<div class="bib"><div class="box"><pre id="bib-d">${esc(C.bibtex(paper, i))}</pre>
+        <button class="btn" type="button" data-copy="bib-d">${I.copy}<span class="lbl">복사</span></button></div></div>`) : ""}
+    </article>`;
+  } else if (project) {
+    const t = C.thread(cv, project.thread);
+    const awards = (cv.honors || []).filter((h) => h.project === project.id);
+    document.title = `${project.title} | ${cv.name.ko}`;
+    html = `<article class="wrap detail">
+      <header class="dhead reveal">
+        <p class="venue"><span>${C.range(project)}</span>${project.role ? `<span class="role">${esc(project.role)}</span>` : ""}</p>
+        <h1 lang="en">${esc(project.title)}</h1>
+        <p class="sub">${esc(project.sub)}</p>
+        ${project.links && project.links.length ? `<div class="cta">${project.links.filter((l) => l.href).map((l, j) => `<a class="btn ${j ? "" : "dark"}" href="${C.safeHref(l.href)}">${esc(l.label)} ${I.out}</a>`).join("")}</div>` : ""}
+      </header>
+      ${media(project, true) ? `<div class="card dmedia reveal">${media(project, true)}</div>` : ""}
+      ${box("한 일", `<p>${esc(project.detail)}</p>${project.stack && project.stack.length ? `<div class="skills">${project.stack.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}${sigRow(project.tags)}`)}
+      ${awards.length ? box("수상", awards.map((h) => `<p class="aw"><span class="pill ink">${esc(h.type || "수상")}</span> ${esc(h.title)}, ${esc(h.detail)}</p>`).join("")) : ""}
+      ${t ? box("연결된 연구 질문", `<p class="q">${esc(t.question)}</p><p>${esc(t.answer)}</p>`) : ""}
+      ${t ? box("같은 질문에서 나온 성과", related(t.id, project.id)) : ""}
+    </article>`;
+  } else {
+    html = `<div class="wrap detail"><section class="dsec"><h1>찾는 항목이 없습니다</h1>
+      <p>주소가 바뀌었거나 삭제된 항목입니다. 목록에서 다시 골라 주세요.</p><p class="cta"><a class="btn dark" href="${backTo("")}">목록으로</a></p></section></div>`;
+  }
+  $("#main").innerHTML = html + `<footer><div class="wrap">${esc(cv.name.ko)} <span lang="en">${esc(cv.name.en)}</span></div></footer>`;
+  startEffects();
+}
+
+CVCore.boot(function (raw) {
+  if (document.documentElement.dataset.page === "item") renderItem(raw);
+  else renderMain(CVCore.variant(raw, document.documentElement.dataset.variant || "research"));
 });

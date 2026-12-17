@@ -8,6 +8,7 @@
 |---|---|---|
 | `/` (메인) | `index.html` | AI 개발자용 (`profiles.general`) |
 | `/research-cv/` | `research-cv/index.html` | 연구용 (`profiles.research`) |
+| `/item/?id=<id>` | `item/index.html` | 논문, 프로젝트 상세 페이지 (`id`로 항목을 찾음) |
 
 두 페이지는 디자인(`cv-site.css`, `cv-site.js`)과 내용(`cv.json`)을 함께 씁니다. 페이지 파일은 `<html data-variant="...">`로 어느 버전인지만 정합니다. 문구와 섹션 순서를 바꾸려면 `cv.json`의 `profiles`를, 디자인을 바꾸려면 `cv-site.css`와 `cv-site.js`를 고칩니다. 하위 폴더 페이지는 `data-base="../"`로 `cv.json`과 사진 위치를 찾습니다.
 
@@ -32,14 +33,22 @@
 | 필드 | 설명 |
 |---|---|
 | `publications[].kind` | `journal`(학술지 게재), `submitted`(투고/심사 중), `conf`(학술대회) |
-| `publications[].thread` | 연구 질문 id(`threads[].id`). 논문 아래에 어떤 연구 질문에서 나왔는지 표시되고, 연구 질문 카드의 산출물 수에 셉니다. |
-| `publications[].tags` | 사용한 신호(`tagNames`의 키). 색 점과 논문 썸네일(신호 모양)로 표시됩니다. |
+| `publications[].thread` | 연구 질문 id(`threads[].id`). 논문 아래에 어떤 연구 질문에서 나왔는지 표시되고, 연구 질문 카드의 관련 성과 목록에 링크로 나옵니다. |
+| `publications[].tags` | 사용한 신호(`tagNames`의 키). 색 점(논문 목록 위에 색 설명이 나옴)과 그림이 없을 때의 신호 모양 썸네일로 표시됩니다. |
 | `publications[].authors` | 저자 배열. 원문 표기를 그대로 씁니다. |
 | `publications[].role` | 본인 역할(예: `제1저자`, `공동 제1저자`). 본인 이름 뒤에 괄호로 붙습니다. |
 | `patents[].status` | `출원`, `등록` 등. 출원과 등록을 구분해 적습니다. |
 | `grants[].role` | `연구책임자` 또는 `참여연구원`. 연구책임자 건수는 요약 문장에 따로 셉니다. |
 | `results` | 대표 연구 칸의 결과 막대. `thread`의 첫 학술지 논문이 대표 논문으로 나오고, 그 연구 질문은 연구 질문 목록에서 빠집니다. |
-| `profiles` | 버전별 문구. `research`(연구용)는 기본 필드를 그대로 쓰고, `general`(AI 개발자용)은 `hero`, `statement`, `focus`, `keywords`를 덮어쓰며 `skillsExtra`로 기술 묶음을 더합니다. `lead`에 적은 섹션(`projects`, `skills` 등)이 앞으로 옵니다. 메인(`/`)은 `general`, `/research-cv/`는 `research`를 씁니다. 논문, 과제 같은 사실 목록은 두 버전이 함께 씁니다. |
+| `publications[].id`, `projects[].id` | 상세 페이지 주소(`/item/?id=...`). 소문자, 숫자, `-`만 쓰고 겹치면 안 됩니다. 한 번 정한 id는 바꾸지 않습니다(바꾸면 예전 주소가 끊깁니다). |
+| `publications[].figure` | (선택) 논문의 모델 구조 그림. `{ "src": "media/파일.png", "caption": "그림 설명" }`. 파일은 `media/`에 넣습니다. 없으면 사용 신호 모양 그림이 대신 나옵니다. |
+| `publications[].summary` | (선택) 상세 페이지의 요약 문단. |
+| `projects[].videos` | (선택) 유튜브 영상 `{ "id": "11자 영상 id", "label": "소개 영상(예선)" }` 배열. 누르기 전에는 미리보기 그림만 보이고, 누르면 youtube-nocookie 주소로 재생합니다. |
+| `projects[].photos` | (선택) 사진 `{ "src": "media/...", "caption": "..." }` 배열. 영상과 함께 탭으로 고릅니다. |
+| `projects[].role`, `projects[].stack` | 본인 역할(카드의 검은 배지)과 사용 기술 목록. |
+| `threads[].data` | (선택) 그 연구 질문에서 사용한 데이터 목록(문자열 배열). 연구 질문 카드와 상세 페이지에 나옵니다. |
+| `honors[].photo`, `honors[].project` | (선택) 수상 사진 `{ "src", "caption" }`. 있으면 수상과 기술 맨 위에 사진 카드로 나옵니다. `project`에 프로젝트 id를 적으면 그 프로젝트로 가는 버튼이 붙습니다. |
+| `profiles` | 버전별 문구. `research`(연구용)는 기본 필드를 그대로 쓰고, `general`(AI 개발자용)은 `hero`, `statement`, `focus`, `keywords`를 덮어씁니다(`skillsExtra`를 적으면 그 버전에만 기술 묶음을 더합니다). `lead`에 적은 섹션(`projects`, `skills` 등)이 앞으로 옵니다. 메인(`/`)은 `general`, `/research-cv/`는 `research`를 씁니다. 논문, 과제 같은 사실 목록은 두 버전이 함께 씁니다. |
 | `results.ablation` | (선택) 구성요소 유무 비교. `label`과 `items`(`name`, 숫자 `value`) 배열. 대표 연구 칸에 막대 그래프로 나옵니다. |
 | `publications[].date` | (선택) `YYYY.MM`. 있으면 연도별 기록과 논문 목록에 월까지 나옵니다. |
 | `honors[].type` | `수상` 또는 `활동`. 연도별 기록의 필터와 배지가 이 값으로 나뉩니다. |
@@ -56,5 +65,6 @@
 - 연락처(이메일, 전화번호)는 넣지 않습니다.
 - 게재 확정과 투고 중, 특허 출원과 등록, 졸업 예정과 졸업을 구분합니다.
 - 링크는 `https://`로 시작하는 공개 주소만 넣습니다.
+- 사진과 그림은 `media/`에 넣고 가로 800~1200px, 300KB 이하 JPG/PNG로 줄여서 올립니다. 검사 도구가 파일이 있는지 확인합니다.
 
 링크 점검: `python -I tools/check_cv.py cv.json --links`를 실행하면 cv.json의 모든 링크를 실제로 열어 보고 깨진 링크를 알려 줍니다. 인터넷이 필요해서 기본 검사에서는 꺼 두었습니다. 출판사 사이트가 자동 접속을 막는 경우(403 등)는 깨진 링크로 보지 않습니다.

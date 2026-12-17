@@ -36,16 +36,13 @@
           { "label": "도구", "value": "Python, PyTorch, Flask" }
         ]
       },
-      "statement": "PyTorch로 생체신호 모델을 설계하고 검증합니다. 웨어러블 PPG/EDA 신호로 갈망을 추정해 그 결과를 분석 에이전트와 대화 에이전트로 넘기는 멀티에이전트 앱을 만들었고, YOLO 식품 탐지를 Python/Flask 인식 서버로 묶어 webOS 앱과 연결했습니다. 연구에서는 정확도를, 앱에서는 입력부터 응답까지의 흐름과 출력 형식을 함께 봅니다.",
+      "statement": "PyTorch로 생체신호 모델을 설계하고 검증합니다. 대화 문진 앱 NeuroSync에서 멀티에이전트 구조와 프롬프트를 설계했고, 이를 바탕으로 웨어러블 PPG/EDA 갈망 추정 결과를 중재 대화로 잇는 NeuroTruth를 직접 개발했습니다. YOLO 식품 탐지를 Python/Flask 인식 서버로 묶어 webOS 앱과 연결했습니다. 연구에서는 정확도를, 앱에서는 입력부터 응답까지의 흐름과 출력 형식을 함께 봅니다.",
       "focus": [
-        { "label": "만든 것", "value": "멀티에이전트 앱 시제품, 인식 API 서버, 감정 인식 모델" },
+        { "label": "만든 것", "value": "멀티에이전트 앱 시제품 2종, 인식 API 서버, 감정 인식 모델" },
         { "label": "다룬 도구", "value": "PyTorch, Flask, YOLO, SKT A.X-K1, A.X STT" },
         { "label": "일하는 방식", "value": "모델 구현, 서비스 연결, 직접 실행해 검증" }
       ],
-      "keywords": ["멀티에이전트", "프롬프트 설계", "인식 서버", "그래프 신경망", "생체신호 처리"],
-      "skillsExtra": [
-        { "group": "AI 도구", "items": "ChatGPT, Claude Code, Gemini(반복 탐색과 코드 작성 보조, 생성 코드는 직접 실행해 검증)" }
-      ]
+      "keywords": ["멀티에이전트", "프롬프트 엔지니어링", "인식 서버", "그래프 신경망", "생체신호 처리"]
     }
   },
 
@@ -71,25 +68,29 @@
       "id": "q1",
       "question": "피험자와 세션이 바뀌어도 감정을 알아볼 수 있을까?",
       "answer": "뇌파와 안구운동 각각으로 샘플 간 유사도 그래프를 만들고 하나로 합친 뒤, 그래프 대조학습과 도메인 적대학습으로 피험자와 세션 사이의 분포 차이를 줄였습니다.",
-      "note": "학위논문과 특허 출원도 이 주제에서 나왔습니다."
+      "note": "학위논문과 특허 출원도 이 주제에서 나왔습니다.",
+      "data": ["SEED-IV (공개, EEG/안구운동)", "SEED-V (공개, EEG/안구운동)"]
     },
     {
       "id": "q2",
       "question": "몸의 신호로 갈망과 정신건강 상태를 먼저 알아챌 수 있을까?",
       "answer": "알코올 사용장애 외래 환자의 VR 자극 실험에서 심박과 피부전도 지표를 찾고, 웨어러블 데이터로 갈망을 추정해 대화형 앱까지 연결했습니다.",
-      "note": "이 주제로 연구책임자 과제를 직접 수주했습니다."
+      "note": "이 주제로 연구책임자 과제를 직접 수주했습니다.",
+      "data": ["VR 갈망 유발 실험에서 직접 수집한 PPG/EDA (알코올 사용장애 외래 환자, 비공개)", "웨어러블 기기 PPG/EDA"]
     },
     {
       "id": "q3",
       "question": "서로 다른 신호를 어떻게 한 모델에 묶을까?",
       "answer": "트랜스포머 융합, 준지도 그래프 컨볼루션, 화자와 운율을 고려한 메타패스 집계까지 신호를 결합하는 방식을 바꿔 가며 비교했습니다.",
-      "note": ""
+      "note": "",
+      "data": ["EEG 주파수 특징(DE, PSD)", "다중 생체신호(EEG, PPG/EDA)", "음성/영상/텍스트 대화 데이터"]
     },
     {
       "id": "origin",
       "question": "작업자의 감정 변화를 뇌파로 감지할 수 있을까?",
       "answer": "학부연구생 때 건식 뇌파 장비(DSI-24)로 직접 측정한 신호와 공개 데이터셋에서 CNN, LSTM 계열 분류 모델을 비교했습니다.",
-      "note": "연구를 시작한 계기입니다."
+      "note": "연구를 시작한 계기입니다.",
+      "data": ["SEED (공개, EEG 주파수 특징)", "DSI-24로 직접 측정한 EEG 원신호"]
     }
   ],
 
@@ -142,6 +143,8 @@
   "publications": [
     {
       "kind": "journal", "year": 2026, "date": "2026.09", "thread": "q1", "tags": ["eeg", "eye", "graph"], "lang": "en",
+      "id": "kbs2026",
+      "figure": { "src": "media/fig-kbs2026.png", "caption": "그림 1. MDA-GCL 전체 구조: 특징 추출, 대칭 유사도 네트워크 융합(SSNF), 그래프 대조학습과 도메인 적대 학습" },
       "title": "Adversarial graph contrastive learning with topology-aware multimodal fusion for cross-domain emotion recognition",
       "authors": ["Joon Young Lee", "Dae Hyeon Kim", "Young-Seok Choi"],
       "role": "공동 제1저자",
@@ -153,6 +156,8 @@
     },
     {
       "kind": "journal", "year": 2024, "thread": "origin", "tags": ["eeg"], "lang": "en",
+      "id": "ntp2024",
+      "figure": { "src": "media/fig-ntp2024.png", "caption": "CNN-LSTM 모델 구조 (SEED 데이터에서 가장 높은 정확도)" },
       "title": "EEG-Based Emotion Recognition Using Deep Learning Model for Workers Safety",
       "authors": ["Joon Young Lee", "Ssang Hee Seo"],
       "role": "제1저자",
@@ -161,6 +166,7 @@
     },
     {
       "kind": "submitted", "year": 2026, "thread": "q2", "tags": ["periph"], "lang": "en",
+      "id": "jbhi-submitted",
       "title": "Multimodal Candidate Physiological Markers of VR-Elicited Graded Alcohol Craving in Outpatients With Alcohol Use Disorder",
       "authors": ["Dae Hyeon Kim", "Min Seok Lee", "Dong-Hyuk Lee", "Joon Young Lee", "Mina Kwon", "Jae Yeon Hwang", "Ji Hye Kim", "Sang Kyu Lee"],
       "role": "",
@@ -169,6 +175,7 @@
     },
     {
       "kind": "submitted", "year": 2026, "thread": "q3", "tags": ["speech", "graph"], "lang": "en",
+      "id": "iceic2027",
       "title": "Speaker- and Prosody-Aware Metapath Aggregation for Multimodal Conversational Emotion Recognition",
       "authors": ["Joon Young Lee", "Ji Hyeok Kim", "Young-Seok Choi"],
       "role": "제1저자",
@@ -177,36 +184,45 @@
     },
     {
       "kind": "conf", "year": 2026, "thread": "q1", "tags": ["eeg", "eye", "graph"],
+      "id": "ieie2026-han",
+      "figure": { "src": "media/fig-ieie2026-han.png", "caption": "그림 1. HAN 기반 다중 생체신호 분류 프레임워크: 이종 그래프 구성, 노드/시맨틱 수준 어텐션" },
       "title": "뇌전도 및 안구 운동 신호 융합을 위한 이종 그래프 어텐션 네트워크 기반 감정 인식 모델",
       "authors": ["이준영", "최영석"], "role": "제1저자",
       "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
     },
     {
       "kind": "conf", "year": 2025, "thread": "q3", "tags": ["eeg", "periph", "graph"],
+      "id": "ieie2025-gcn",
+      "figure": { "src": "media/fig-ieie2025-gcn.png", "caption": "그림 1. F-MSGCN 다중 생체신호 융합 프레임워크: 특징별 유사도 행렬과 국소/전체 융합" },
       "title": "다중 생체 신호 융합 기반 감정인식을 위한 준지도 그래프 컨볼루션 신경망",
       "authors": ["이준영", "김대현", "이민석", "최영석"], "role": "제1저자",
       "venue": "대한전자공학회 추계학술대회", "where": "", "links": []
     },
     {
       "kind": "conf", "year": 2025, "thread": "q2", "tags": ["periph"],
+      "id": "ieie2025-craving",
       "title": "물질중독 갈망 상태 인지를 위한 멀티모달 생체신호 바이오마커 분석",
       "authors": ["이민석 외", "이준영"], "role": "제4저자",
       "venue": "대한전자공학회 추계학술대회", "where": "", "links": []
     },
     {
       "kind": "conf", "year": 2025, "thread": "q3", "tags": ["eeg"],
+      "id": "ieie2025-transformer",
+      "figure": { "src": "media/fig-ieie2025-transformer.png", "caption": "그림 1. PSD/DE 두 갈래 CNN 사이를 Transformer로 잇는 융합 모델 구조" },
       "title": "Multi-Modal Fusion Transformer를 이용한 EEG 기반 감정 분류 모델",
       "authors": ["이준영", "최영석"], "role": "제1저자",
       "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
     },
     {
       "kind": "conf", "year": 2025, "thread": "q2", "tags": ["periph"],
+      "id": "ieie2025-hrv",
       "title": "심박 반응 기반 알코올 갈망 수준 구분을 위한 생체신호 바이오마커 탐색 연구",
       "authors": ["이민석", "이준영 외"], "role": "제2저자",
       "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
     },
     {
       "kind": "conf", "year": 2023, "thread": "origin", "tags": ["eeg"], "lang": "en",
+      "id": "kcgs2023",
       "title": "Emotion Classification using CNN Model",
       "authors": ["Joon Young Lee", "Ssang Hee Seo"], "role": "제1저자",
       "venue": "한국컴퓨터게임학회 학술대회", "where": "서울", "links": []
@@ -251,33 +267,62 @@
 
   "projects": [
     {
-      "start": "2026.04", "end": "2026.08", "thread": "q2", "tags": ["periph"],
-      "title": "NeuroSync",
-      "sub": "웨어러블 생체신호 기반 갈망 탐지와 멀티에이전트 앱",
-      "detail": "PPG/EDA 갈망 추정 모델 구현, 분석 및 대화 멀티에이전트(SKT A.X-K1, A.X STT) 연동과 프롬프트 설계. AI Champion(NIPA/TTA) 본선 진출(팀)",
-      "links": []
+      "id": "neurotruth", "start": "2026.04", "end": "2026.08", "thread": "q2", "tags": ["periph", "speech"],
+      "title": "NeuroTruth",
+      "sub": "웨어러블 생체신호 기반 갈망 추정과 중재 대화 멀티에이전트 앱",
+      "role": "직접 개발",
+      "detail": "NeuroSync에서 설계한 멀티에이전트와 프롬프트 구조를 갈망 중재용으로 옮겨 직접 개발했습니다. PPG/EDA 갈망 추정 모델을 연동하고, 갈망이 높게 추정되면 추정값과 분석 요약을 대화 에이전트로 넘깁니다. MET/CBT 기반 비임상 중재 프롬프트, 비진단/비처방 출력 검증, 질문과 거절 이력 기반 반복 질문 차단, 119/109 위기 안내 우선 처리를 구성했습니다. AI Champion(NIPA/TTA) 본선 진출(팀).",
+      "stack": ["SKT A.X-K1", "A.X STT", "AWS Bedrock", "PPG/EDA 갈망 추정 모델"],
+      "links": [{ "label": "코드", "href": "https://github.com/Neuro-AI-Lab/neurotruth" }],
+      "videos": [
+        { "id": "J7jifjfpoHw", "label": "소개 영상(예선)" },
+        { "id": "wPaDhvDnDT0", "label": "본선 결과 영상" }
+      ]
     },
     {
-      "start": "2023.05", "end": "2023.12", "thread": "origin", "tags": [],
+      "id": "neurosync", "start": "2026.04", "end": "2026.08", "thread": "q2", "tags": ["speech"],
+      "title": "NeuroSync",
+      "sub": "대화 문진과 의료진용 대시보드",
+      "role": "프롬프트 엔지니어링, 멀티에이전트 구성",
+      "detail": "심리 상담과 문진 내용을 확인하는 대화형 문진 앱에서 프롬프트 엔지니어링과 멀티에이전트 구성을 맡았습니다. 오케스트레이터, 대화, 임상 슬롯, 안전 분류, 근거 검증, 인계 보고서 에이전트로 책임을 나누고 버전 관리되는 프롬프트를 설계했습니다. 앱과 의료진 대시보드 전체는 팀 단위로 개발했습니다. AI Champion(NIPA/TTA) 본선 진출(팀).",
+      "stack": ["멀티에이전트 오케스트레이션", "프롬프트 버전 관리"],
+      "links": [{ "label": "코드", "href": "https://github.com/Neuro-AI-Lab/neurosync" }],
+      "videos": [
+        { "id": "ldzNPmrkJsM", "label": "소개 영상(예선)" },
+        { "id": "jHI6jXmLv9A", "label": "본선 결과 영상" }
+      ]
+    },
+    {
+      "id": "sofi", "start": "2023.05", "end": "2023.12", "thread": "origin", "tags": [],
       "title": "SOFI",
       "sub": "저시력자를 위한 식품 정보 음성 안내 시제품",
-      "detail": "YOLO 식품 탐지와 Python/Flask 인식 백엔드 구현, 팀원과 webOS 앱 연동 검증",
+      "role": "인식 백엔드 구현",
+      "detail": "카메라로 찍은 식품을 YOLO로 탐지하고 OCR, 바코드 인식 결과를 제품 정보 조회로 잇는 Python/Flask 인식 백엔드를 구현했습니다. 팀원이 도출한 Node.js 기반 webOS 연결 방식으로 함께 음성 안내 동작을 검증했습니다. 제21회 임베디드 소프트웨어 경진대회 일반 부문 대상(산업통상자원부 장관상, 팀).",
+      "stack": ["YOLO", "Python/Flask", "webOS"],
       "links": [
         { "label": "코드", "href": "https://github.com/dbrjsdn1220/21th-imbedded-sw-contest-sofi" },
-        { "label": "시연 영상", "href": "https://www.youtube.com/watch?v=GVSaJLW1eDQ" },
         { "label": "webOS 소개글", "href": "https://www.webosose.org/blog/2024/01/17/embedded-sw-contest-2023-voidmian/" }
+      ],
+      "videos": [
+        { "id": "BvKoWacaubA", "label": "소개 영상" },
+        { "id": "GVSaJLW1eDQ", "label": "발표와 시연 영상" }
+      ],
+      "photos": [
+        { "src": "media/sofi-award.jpg", "caption": "제21회 임베디드 소프트웨어 경진대회 시상식, 일반 부문 대상" }
       ]
     }
   ],
 
   "honors": [
-    { "date": "2023.12", "type": "수상", "title": "제21회 임베디드 소프트웨어 경진대회 일반 부문 대상", "detail": "산업통상자원부 장관상, SOFI 팀" },
+    { "date": "2023.12", "type": "수상", "title": "제21회 임베디드 소프트웨어 경진대회 일반 부문 대상", "detail": "산업통상자원부 장관상, SOFI 팀", "project": "sofi",
+      "photo": { "src": "media/sofi-award.jpg", "caption": "제21회 임베디드 소프트웨어 경진대회 시상식" } },
     { "date": "2023.12", "type": "수상", "title": "캡스톤디자인 ICT 장려상", "detail": "경남대학교" },
     { "date": "2023.02 ~ 2023.12", "type": "활동", "title": "멋쟁이사자처럼 AI 파트 멘토링 및 해커톤", "detail": "경남대학교" }
   ],
 
   "skills": [
     { "group": "연구 분야", "items": "생체신호 처리(EEG, PPG, EDA/GSR, 안구운동), 멀티모달 융합, 그래프 신경망(GCN, HAN), 그래프 대조학습" },
+    { "group": "AI 에이전트", "items": "멀티에이전트 구성(오케스트레이터, 대화, 안전 분류, 근거 검증, 인계 보고서 에이전트), 프롬프트 엔지니어링(버전 관리, 비진단 출력 검증, 반복 질문 차단, 위기 안내 우선 처리), LLM/STT API 연동(SKT A.X-K1, A.X STT, AWS Bedrock)" },
     { "group": "언어/프레임워크", "items": "Python, PyTorch, TensorFlow/Keras, Flask, C, C#" }
   ]
 }
