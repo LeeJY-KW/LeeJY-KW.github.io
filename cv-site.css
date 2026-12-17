@@ -266,6 +266,7 @@ footer { padding: 2rem 0 3rem; font-size: .84rem; color: var(--muted); border-to
 .show:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 .show:nth-child(even) .media { order: 2; }
 .show:not(:has(.media)) { grid-template-columns: 1fr; }
+.show:not(:has(.media)) > * { max-width: 46rem; }
 .sbody { display: flex; flex-direction: column; gap: .45rem; }
 .sbody .d { font-size: .84rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8rem; }
 .sbody h3 { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; color: var(--ink); line-height: 1.25; }

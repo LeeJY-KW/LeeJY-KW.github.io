@@ -409,6 +409,21 @@
       ]
     },
     {
+      "id": "sam",
+      "start": "2024.12", "end": "2026.12",
+      "thread": "origin",
+      "tags": [],
+      "title": "SAM Test",
+      "sub": "영상 자극 감정 평가(Self-Assessment Manikin) 수집 웹",
+      "role": "직접 개발",
+      "detail": "참가자가 짧은 영상을 끝까지 보고 SAM 척도로 감정을 평가하는 Flask 웹 앱을 직접 개발했습니다. 영상마다 Valence, Arousal, Dominance, Liking, Familiarity와 감정 범주 6개 문항에 답하고, 영상이 끝나야 문항이 열리며 앞으로 건너뛸 수 없습니다. 빠진 문항은 제출 전에 표시하고 서버에서도 값의 범위를 다시 검사합니다. 중간에 나갔다 와도 진행 상황이 이어지고 일정 개수마다 휴식 화면이 나오며, 관리자는 전체 결과를 CSV로 내려받습니다. 2026년에 화면을 새로 만들고 오라클 클라우드에 Cloudflare Tunnel로 배포했습니다.",
+      "stack": ["Python/Flask", "MySQL", "Oracle Cloud", "Cloudflare Tunnel"],
+      "links": [
+        { "label": "데모", "href": "https://joonyoung-lee.site/sam-demo/" },
+        { "label": "코드", "href": "https://github.com/LeeJY-KW/Self_Assessment_Manikin" }
+      ]
+    },
+    {
       "id": "sofi",
       "start": "2023.05", "end": "2023.12",
       "cover": "photo",
@@ -420,6 +435,7 @@
       "detail": "카메라로 찍은 식품을 YOLO로 탐지하고 OCR, 바코드 인식 결과를 제품 정보 조회로 잇는 Python/Flask 인식 백엔드를 구현했습니다. 팀원이 도출한 Node.js 기반 webOS 연결 방식으로 함께 음성 안내 동작을 검증했습니다. 제21회 임베디드 소프트웨어 경진대회 일반 부문 대상(산업통상자원부 장관상, 팀).",
       "stack": ["YOLO", "Python/Flask", "webOS"],
       "links": [
+        { "label": "데모", "href": "https://joonyoung-lee.site/sofi-demo/" },
         { "label": "코드", "href": "https://github.com/dbrjsdn1220/21th-imbedded-sw-contest-sofi" },
         { "label": "webOS 소개글", "href": "https://www.webosose.org/blog/2024/01/17/embedded-sw-contest-2023-voidmian/" }
       ],
