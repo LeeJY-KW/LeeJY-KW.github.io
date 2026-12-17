@@ -1,0 +1,147 @@
+"""Validate cv.json before it is published.
+
+Usage: python -I tools/check_cv.py cv.json [--links]
+Exit code 0 = OK, 1 = problems found (printed one per line).
+--links also opens every href and reports broken ones (needs network; off by default
+so the offline check stays fast and deterministic).
+Run it after every automated update so a broken or rule-breaking file never reaches the site.
+"""
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+
+# Characters the resume style rules forbid (USER_PREFERENCES, 2026-12-07).
+FORBIDDEN = {
+    "·": "가운뎃점",
+    "“": "둥근 따옴표", "”": "둥근 따옴표",
+    "‘": "둥근 따옴표", "’": "둥근 따옴표",
+    "「": "낫표", "」": "낫표", "『": "겹낫표", "』": "겹낫표",
+    "—": "긴 대시", "–": "긴 대시", "→": "화살표",
+}
+KINDS = {"journal", "submitted", "conf"}
+DATE = re.compile(r"^\d{4}\.\d{2}$")
+# Section ids a profile may move to the front, across all designs.
+SECTIONS = {"news", "research", "featured", "questions", "papers", "record", "funding", "projects", "skills"}
+
+
+def walk(node, path="$"):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield from walk(v, f"{path}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from walk(v, f"{path}[{i}]")
+    elif isinstance(node, str):
+        yield path, node
+
+
+def check(cv):
+    errs = []
+    need = lambda obj, keys, where: errs.extend(
+        f"{where}: '{k}' 값이 없습니다" for k in keys if not obj.get(k))
+
+    need(cv, ["updated", "name", "affiliation", "statement", "publications"], "$")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(cv.get("updated", ""))):
+        errs.append("$.updated: YYYY-MM-DD 형식이어야 합니다")
+
+    threads = {t.get("id") for t in cv.get("threads", [])}
+    tags = set(cv.get("tagNames", {}))
+
+    for i, p in enumerate(cv.get("publications", [])):
+        w = f"$.publications[{i}]"
+        need(p, ["kind", "year", "title", "authors", "venue"], w)
+        if p.get("kind") not in KINDS:
+            errs.append(f"{w}.kind: {sorted(KINDS)} 중 하나여야 합니다")
+        if not isinstance(p.get("authors"), list):
+            errs.append(f"{w}.authors: 저자 목록(배열)이어야 합니다")
+        elif not any(str(a).startswith(("이준영", "Joon Young Lee", "Joon-Young Lee")) for a in p["authors"]):
+            errs.append(f"{w}.authors: 본인 이름이 저자에 없습니다")
+        if p.get("thread") and p["thread"] not in threads:
+            errs.append(f"{w}.thread: threads에 없는 id '{p['thread']}'")
+        for t in p.get("tags", []):
+            if t not in tags:
+                errs.append(f"{w}.tags: tagNames에 없는 태그 '{t}'")
+
+    for i, p in enumerate(cv.get("publications", [])):
+        if p.get("date") and not DATE.match(str(p["date"])):
+            errs.append(f"$.publications[{i}].date: YYYY.MM 형식이어야 합니다")
+
+    for key, prof in (cv.get("profiles") or {}).items():
+        w = f"$.profiles.{key}"
+        if not prof.get("label"):
+            errs.append(f"{w}: 'label' 값이 없습니다")
+        for s in prof.get("lead", []):
+            if s not in SECTIONS:
+                errs.append(f"{w}.lead: 알 수 없는 섹션 '{s}' ({', '.join(sorted(SECTIONS))} 중 하나)")
+        if "hero" in prof and not prof["hero"].get("roles"):
+            errs.append(f"{w}.hero: 'roles' 값이 없습니다")
+
+    ab = (cv.get("results") or {}).get("ablation")
+    if ab:
+        for i, it in enumerate(ab.get("items", [])):
+            if not isinstance(it.get("value"), (int, float)):
+                errs.append(f"$.results.ablation.items[{i}].value: 숫자여야 합니다")
+
+    for sec in ("education", "experience", "grants", "projects"):
+        for i, e in enumerate(cv.get(sec, [])):
+            for k in ("start",):
+                if e.get(k) and not DATE.match(e[k]):
+                    errs.append(f"$.{sec}[{i}].{k}: YYYY.MM 형식이어야 합니다")
+
+    for path, text in walk(cv):
+        for ch, name in FORBIDDEN.items():
+            if ch in text:
+                errs.append(f"{path}: 금지 문자 {name}({ch}) 사용")
+        if path.endswith(".href") and not text.startswith(("http://", "https://")):
+            errs.append(f"{path}: 링크는 http(s)로 시작해야 합니다")
+    return errs
+
+
+def check_links(cv):
+    """Open each http(s) link once; report the ones that fail. Recruiters stop at broken links."""
+    errs, seen = [], set()
+    for path, text in walk(cv):
+        if path.endswith(".href") and text.startswith(("http://", "https://")) or path == "$.github":
+            if text in seen:
+                continue
+            seen.add(text)
+            req = urllib.request.Request(text, headers={"User-Agent": "Mozilla/5.0 (cv link check)"})
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    code = r.status
+            except urllib.error.HTTPError as e:
+                code = e.code
+            except Exception as e:  # DNS, timeout, TLS
+                errs.append(f"{path}: 열리지 않습니다 ({type(e).__name__}) {text}")
+                continue
+            # 401/403/429 usually mean a bot wall (e.g. publishers), not a dead link.
+            if code >= 400 and code not in (401, 403, 429):
+                errs.append(f"{path}: HTTP {code} {text}")
+    return errs
+
+
+def main():
+    # Windows consoles default to cp1252/cp949; force UTF-8 so Korean messages never crash the check.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    src = args[0] if args else "cv.json"
+    try:
+        with open(src, encoding="utf-8") as f:
+            cv = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"{src}: 읽을 수 없습니다 ({e})")
+        return 1
+    errs = check(cv)
+    if "--links" in sys.argv:
+        errs += check_links(cv)
+    for e in errs:
+        print(e)
+    print("OK" if not errs else f"문제 {len(errs)}건")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,283 @@
+{
+  "_about": "웹 CV의 유일한 내용 파일. 디자인(html)은 이 파일만 읽는다. 필드 설명은 CV_DATA_GUIDE.md, 검사는 python -I tools/check_cv.py cv.json",
+  "updated": "2026-12-03",
+  "name": { "ko": "이준영", "en": "Joon Young Lee" },
+  "affiliation": "광운대학교 전자통신공학과 석사과정",
+  "github": "https://github.com/LeeJY-KW",
+  "photo": "portrait.jpg",
+  "location": "Seoul, Republic of Korea",
+
+  "hero": {
+    "eyebrow": "Biosignal AI Research",
+    "roles": ["생체신호 AI 연구자", "멀티모달 그래프 학습 연구자", "감정 인식 모델 연구자"],
+    "headline": "몸의 신호로 감정과 상태를 읽는 AI를 연구합니다.",
+    "meta": [
+      { "label": "소속", "value": "광운대학교 전자통신공학과" },
+      { "label": "과정", "value": "석사과정, 2027.02 졸업 예정" },
+      { "label": "분야", "value": "생체신호, 멀티모달, GNN" }
+    ]
+  },
+
+  "profiles": {
+    "research": {
+      "label": "연구자용",
+      "lead": []
+    },
+    "general": {
+      "label": "AI 개발용",
+      "lead": ["projects", "skills"],
+      "hero": {
+        "eyebrow": "AI Engineering",
+        "roles": ["AI 응용 개발자", "AI 에이전트 개발자", "생체신호 모델 엔지니어"],
+        "headline": "모델의 출력을 실제로 쓰이는 기능까지 연결합니다.",
+        "meta": [
+          { "label": "소속", "value": "광운대학교 전자통신공학과" },
+          { "label": "관심", "value": "AI 응용, 에이전트, 모델 개발" },
+          { "label": "도구", "value": "Python, PyTorch, Flask" }
+        ]
+      },
+      "statement": "PyTorch로 생체신호 모델을 설계하고 검증합니다. 웨어러블 PPG/EDA 신호로 갈망을 추정해 그 결과를 분석 에이전트와 대화 에이전트로 넘기는 멀티에이전트 앱을 만들었고, YOLO 식품 탐지를 Python/Flask 인식 서버로 묶어 webOS 앱과 연결했습니다. 연구에서는 정확도를, 앱에서는 입력부터 응답까지의 흐름과 출력 형식을 함께 봅니다.",
+      "focus": [
+        { "label": "만든 것", "value": "멀티에이전트 앱 시제품, 인식 API 서버, 감정 인식 모델" },
+        { "label": "다룬 도구", "value": "PyTorch, Flask, YOLO, SKT A.X-K1, A.X STT" },
+        { "label": "일하는 방식", "value": "모델 구현, 서비스 연결, 직접 실행해 검증" }
+      ],
+      "keywords": ["멀티에이전트", "프롬프트 설계", "인식 서버", "그래프 신경망", "생체신호 처리"],
+      "skillsExtra": [
+        { "group": "AI 도구", "items": "ChatGPT, Claude Code, Gemini(반복 탐색과 코드 작성 보조, 생성 코드는 직접 실행해 검증)" }
+      ]
+    }
+  },
+
+  "focus": [
+    { "label": "다루는 신호", "value": "EEG, 안구운동, PPG, EDA, 음성" },
+    { "label": "주요 방법", "value": "그래프 신경망, 대조학습, 도메인 적대학습" },
+    { "label": "연구 방식", "value": "직접 측정, 모델 설계, 교차 검증" }
+  ],
+
+  "statement": "피험자와 측정 세션이 바뀌어도 생체신호로 감정과 갈망 상태를 알아보는 모델을 연구합니다. 뇌파, 안구운동, 말초신호의 유사도를 그래프로 엮고, 대조학습과 도메인 적대학습으로 새 피험자에서도 버티는 표현을 학습합니다.",
+  "keywords": ["생체신호 처리", "멀티모달 융합", "그래프 신경망", "교차 도메인 일반화", "감정 인식"],
+
+  "tagNames": {
+    "eeg": "뇌파",
+    "eye": "안구운동",
+    "periph": "PPG/EDA",
+    "speech": "음성/텍스트",
+    "graph": "그래프 학습"
+  },
+
+  "threads": [
+    {
+      "id": "q1",
+      "question": "피험자와 세션이 바뀌어도 감정을 알아볼 수 있을까?",
+      "answer": "뇌파와 안구운동 각각으로 샘플 간 유사도 그래프를 만들고 하나로 합친 뒤, 그래프 대조학습과 도메인 적대학습으로 피험자와 세션 사이의 분포 차이를 줄였습니다.",
+      "note": "학위논문과 특허 출원도 이 주제에서 나왔습니다."
+    },
+    {
+      "id": "q2",
+      "question": "몸의 신호로 갈망과 정신건강 상태를 먼저 알아챌 수 있을까?",
+      "answer": "알코올 사용장애 외래 환자의 VR 자극 실험에서 심박과 피부전도 지표를 찾고, 웨어러블 데이터로 갈망을 추정해 대화형 앱까지 연결했습니다.",
+      "note": "이 주제로 연구책임자 과제를 직접 수주했습니다."
+    },
+    {
+      "id": "q3",
+      "question": "서로 다른 신호를 어떻게 한 모델에 묶을까?",
+      "answer": "트랜스포머 융합, 준지도 그래프 컨볼루션, 화자와 운율을 고려한 메타패스 집계까지 신호를 결합하는 방식을 바꿔 가며 비교했습니다.",
+      "note": ""
+    },
+    {
+      "id": "origin",
+      "question": "작업자의 감정 변화를 뇌파로 감지할 수 있을까?",
+      "answer": "학부연구생 때 건식 뇌파 장비(DSI-24)로 직접 측정한 신호와 공개 데이터셋에서 CNN, LSTM 계열 분류 모델을 비교했습니다.",
+      "note": "연구를 시작한 계기입니다."
+    }
+  ],
+
+  "results": {
+    "thread": "q1",
+    "source": "Knowledge-Based Systems, 2026",
+    "caption": "MDA-GCL 정확도 (폴드별 평균 ± 표준편차)",
+    "cols": ["SEED-IV", "SEED-V"],
+    "rows": [
+      { "label": "교차 피험자", "values": ["76.1 ± 7.4%", "75.6 ± 6.3%"] },
+      { "label": "교차 세션", "values": ["83.8 ± 8.3%", "82.5 ± 9.1%"] }
+    ],
+    "note": "그래프 대조학습을 더하자 SEED-IV 교차 세션 정확도가 73.7%에서 83.8%로 올랐습니다.",
+    "ablation": {
+      "label": "SEED-IV 교차 세션 정확도",
+      "items": [
+        { "name": "그래프 대조학습 제외", "value": 73.7 },
+        { "name": "전체 모델(MDA-GCL)", "value": 83.8 }
+      ]
+    }
+  },
+
+  "education": [
+    {
+      "title": "광운대학교 전자통신공학과 석사과정",
+      "start": "2025.03", "end": "현재",
+      "detail": "2027년 2월 졸업 예정, 지도교수 최영석",
+      "extra": "학위논문(원고 작성 완료): 교차 도메인 감정 인식을 위한 토폴로지 기반 다중모달 융합 및 적대적 그래프 대조학습"
+    },
+    {
+      "title": "경남대학교 컴퓨터공학 학사",
+      "start": "2020.03", "end": "2025.02",
+      "detail": "지도교수 서쌍희"
+    }
+  ],
+
+  "experience": [
+    {
+      "title": "광운대학교 석사과정 연구원",
+      "start": "2025.03", "end": "현재",
+      "detail": "생체신호(EEG, PPG, EDA, 안구운동) 기반 감정과 갈망 인식, 멀티모달 융합, 동종 및 이종 그래프 신경망 연구"
+    },
+    {
+      "title": "경남대학교 학부연구생",
+      "start": "2022.09", "end": "2025.02",
+      "detail": "건식 뇌파 장비(DSI-24)로 직접 측정한 EEG 신호 처리와 딥러닝 감정 분류 모델 비교"
+    }
+  ],
+
+  "publications": [
+    {
+      "kind": "journal", "year": 2026, "date": "2026.09", "thread": "q1", "tags": ["eeg", "eye", "graph"], "lang": "en",
+      "title": "Adversarial graph contrastive learning with topology-aware multimodal fusion for cross-domain emotion recognition",
+      "authors": ["Joon Young Lee", "Dae Hyeon Kim", "Young-Seok Choi"],
+      "role": "공동 제1저자",
+      "venue": "Knowledge-Based Systems", "where": "352, 116984",
+      "links": [
+        { "label": "DOI", "href": "https://doi.org/10.1016/j.knosys.2026.116984" },
+        { "label": "코드", "href": "https://github.com/LeeJY-KW/MDA-GCL" }
+      ]
+    },
+    {
+      "kind": "journal", "year": 2024, "thread": "origin", "tags": ["eeg"], "lang": "en",
+      "title": "EEG-Based Emotion Recognition Using Deep Learning Model for Workers Safety",
+      "authors": ["Joon Young Lee", "Ssang Hee Seo"],
+      "role": "제1저자",
+      "venue": "Nanotechnology Perceptions", "where": "20(S2), 332-345",
+      "links": [{ "label": "DOI", "href": "https://doi.org/10.62441/nano-ntp.v20iS2.25" }]
+    },
+    {
+      "kind": "submitted", "year": 2026, "thread": "q2", "tags": ["periph"], "lang": "en",
+      "title": "Multimodal Candidate Physiological Markers of VR-Elicited Graded Alcohol Craving in Outpatients With Alcohol Use Disorder",
+      "authors": ["Dae Hyeon Kim", "Min Seok Lee", "Dong-Hyuk Lee", "Joon Young Lee", "Mina Kwon", "Jae Yeon Hwang", "Ji Hye Kim", "Sang Kyu Lee"],
+      "role": "",
+      "venue": "IEEE Journal of Biomedical and Health Informatics", "where": "",
+      "links": []
+    },
+    {
+      "kind": "submitted", "year": 2026, "thread": "q3", "tags": ["speech", "graph"], "lang": "en",
+      "title": "Speaker- and Prosody-Aware Metapath Aggregation for Multimodal Conversational Emotion Recognition",
+      "authors": ["Joon Young Lee", "Ji Hyeok Kim", "Young-Seok Choi"],
+      "role": "제1저자",
+      "venue": "ICEIC 2027", "where": "",
+      "links": []
+    },
+    {
+      "kind": "conf", "year": 2026, "thread": "q1", "tags": ["eeg", "eye", "graph"],
+      "title": "뇌전도 및 안구 운동 신호 융합을 위한 이종 그래프 어텐션 네트워크 기반 감정 인식 모델",
+      "authors": ["이준영", "최영석"], "role": "제1저자",
+      "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
+    },
+    {
+      "kind": "conf", "year": 2025, "thread": "q3", "tags": ["eeg", "periph", "graph"],
+      "title": "다중 생체 신호 융합 기반 감정인식을 위한 준지도 그래프 컨볼루션 신경망",
+      "authors": ["이준영", "김대현", "이민석", "최영석"], "role": "제1저자",
+      "venue": "대한전자공학회 추계학술대회", "where": "", "links": []
+    },
+    {
+      "kind": "conf", "year": 2025, "thread": "q2", "tags": ["periph"],
+      "title": "물질중독 갈망 상태 인지를 위한 멀티모달 생체신호 바이오마커 분석",
+      "authors": ["이민석 외", "이준영"], "role": "제4저자",
+      "venue": "대한전자공학회 추계학술대회", "where": "", "links": []
+    },
+    {
+      "kind": "conf", "year": 2025, "thread": "q3", "tags": ["eeg"],
+      "title": "Multi-Modal Fusion Transformer를 이용한 EEG 기반 감정 분류 모델",
+      "authors": ["이준영", "최영석"], "role": "제1저자",
+      "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
+    },
+    {
+      "kind": "conf", "year": 2025, "thread": "q2", "tags": ["periph"],
+      "title": "심박 반응 기반 알코올 갈망 수준 구분을 위한 생체신호 바이오마커 탐색 연구",
+      "authors": ["이민석", "이준영 외"], "role": "제2저자",
+      "venue": "대한전자공학회 하계학술대회", "where": "", "links": []
+    },
+    {
+      "kind": "conf", "year": 2023, "thread": "origin", "tags": ["eeg"], "lang": "en",
+      "title": "Emotion Classification using CNN Model",
+      "authors": ["Joon Young Lee", "Ssang Hee Seo"], "role": "제1저자",
+      "venue": "한국컴퓨터게임학회 학술대회", "where": "서울", "links": []
+    }
+  ],
+
+  "patents": [
+    {
+      "date": "2026.09", "thread": "q1", "tags": ["eeg", "eye", "graph"],
+      "title": "뇌전도 및 안구 운동 신호 융합을 위한 이종 그래프 어텐션 네트워크 기반 감정 인식 시스템 및 방법",
+      "status": "출원", "detail": "국내 특허, 광운대학교 산학협력단, 공동발명자"
+    },
+    {
+      "date": "2025.09", "thread": "q3", "tags": ["eeg"],
+      "title": "Multi-Modal Fusion Transformer를 이용한 EEG 기반 감정 분류 시스템",
+      "status": "출원", "detail": "국내 특허, 광운대학교 산학협력단, 공동발명자"
+    }
+  ],
+
+  "grants": [
+    {
+      "start": "2025.09", "end": "2026.08", "thread": "q2", "role": "연구책임자",
+      "title": "멀티모달 생체신호 및 행동 데이터 통합 분석을 통한 정신질환 사전 탐지 및 개인 맞춤형 예측 모델 개발",
+      "detail": "교육부(한국연구재단) 석사과정생연구장려금지원사업"
+    },
+    {
+      "start": "2025.03", "end": "2026.12 (예정)", "thread": "q2", "role": "참여연구원",
+      "title": "물질중독환자의 행동패턴분석을 통한 실시간 개인맞춤형 갈망중재기술 개발",
+      "detail": "한국연구재단(NRF), PPG와 피부전도 신호 수집, 병원 연구진과 전처리 기준 협의"
+    },
+    {
+      "start": "2026.04", "end": "2026.12 (예정)", "thread": "q3", "role": "참여연구원",
+      "title": "감정-감성 AI 모델 생성 학습데이터셋 구축 기술 개발",
+      "detail": "정보통신기획평가원(IITP), 학습데이터 구축과 감정/감성 모델 개발"
+    },
+    {
+      "start": "2025.03", "end": "2025.12", "thread": "q3", "role": "참여연구원",
+      "title": "비대면 환경 사용자의 정량적 감정-감성 평가모델 개발 및 양방향 디지털 콘텐츠 적용 상용화",
+      "detail": "정보통신기획평가원(IITP), 디지털 콘텐츠용 감정 평가 모델 설계"
+    }
+  ],
+
+  "projects": [
+    {
+      "start": "2026.04", "end": "2026.08", "thread": "q2", "tags": ["periph"],
+      "title": "NeuroSync",
+      "sub": "웨어러블 생체신호 기반 갈망 탐지와 멀티에이전트 앱",
+      "detail": "PPG/EDA 갈망 추정 모델 구현, 분석 및 대화 멀티에이전트(SKT A.X-K1, A.X STT) 연동과 프롬프트 설계. AI Champion(NIPA/TTA) 본선 진출(팀)",
+      "links": []
+    },
+    {
+      "start": "2023.05", "end": "2023.12", "thread": "origin", "tags": [],
+      "title": "SOFI",
+      "sub": "저시력자를 위한 식품 정보 음성 안내 시제품",
+      "detail": "YOLO 식품 탐지와 Python/Flask 인식 백엔드 구현, 팀원과 webOS 앱 연동 검증",
+      "links": [
+        { "label": "코드", "href": "https://github.com/dbrjsdn1220/21th-imbedded-sw-contest-sofi" },
+        { "label": "시연 영상", "href": "https://www.youtube.com/watch?v=GVSaJLW1eDQ" },
+        { "label": "webOS 소개글", "href": "https://www.webosose.org/blog/2024/01/17/embedded-sw-contest-2023-voidmian/" }
+      ]
+    }
+  ],
+
+  "honors": [
+    { "date": "2023.12", "type": "수상", "title": "제21회 임베디드 소프트웨어 경진대회 일반 부문 대상", "detail": "산업통상자원부 장관상, SOFI 팀" },
+    { "date": "2023.12", "type": "수상", "title": "캡스톤디자인 ICT 장려상", "detail": "경남대학교" },
+    { "date": "2023.02 ~ 2023.12", "type": "활동", "title": "멋쟁이사자처럼 AI 파트 멘토링 및 해커톤", "detail": "경남대학교" }
+  ],
+
+  "skills": [
+    { "group": "연구 분야", "items": "생체신호 처리(EEG, PPG, EDA/GSR, 안구운동), 멀티모달 융합, 그래프 신경망(GCN, HAN), 그래프 대조학습" },
+    { "group": "언어/프레임워크", "items": "Python, PyTorch, TensorFlow/Keras, Flask, C, C#" }
+  ]
+}
